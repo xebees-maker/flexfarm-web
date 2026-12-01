@@ -409,7 +409,7 @@
     /* 2026-12-01 — 영농일지 2(농장 설정 마법사) */
     DY_ST_recase2: ['2차 후토', 'Re-casing 2'], DY_ST_recase3: ['3차 후토', 'Re-casing 3'],
     D2_SETUP_CARD: ['농장을 등록하면 재배사마다 오늘 할 일을 알려 드립니다', 'Register your farm to see each house\'s tasks'], D2_REGISTER: ['농장 등록', 'Register farm'],
-    D2_CARD_FMT: ['재배사 %d동 · 진행 중인 작기 %d', '%d houses · %d active cycles'], D2_FARM_SET: ['농장 설정', 'Farm setup'],
+    D2_CARD_FMT: ['재배사 %d동 · 작기 %d', '%d houses · %d cycles'], D2_FARM_SET: ['농장 설정', 'Farm setup'],
     D2_STAGE_DAY: ['%s %d일째', '%s, day %d'],
     D2_STEP: ['농장\n시설\n설비\n작물\n작기 시작', 'Farm\nFacilities\nEquipment\nCrops\nStart cycles'], D2_NEXT: ['다음', 'Next'], D2_PREV: ['이전', 'Back'],
     D2_DONE: ['마치기', 'Finish'], D2_SAVE: ['저장', 'Save'],
@@ -430,8 +430,8 @@
                   'Manual = you switch it (reminders) · Self = the device itself (timer, thermostat) · Integrated = FlexFarm runs it with other equipment'],
     D2_MODE_L: ['수동 제어\n자체 제어\n통합 제어', 'Manual\nSelf\nIntegrated'], D2_BMODE_L: ['수동 제어\n통합 제어', 'Manual\nIntegrated'],
     D2_AC: ['공조기(냉난방)', 'Air conditioner'], D2_AC_COOL: ['냉방(kW)', 'Cooling (kW)'], D2_AC_HEAT: ['난방(kW)', 'Heating (kW)'],
-    D2_BOILER_L: ['없음\n고정식\n이동식', 'None\nFixed\nMobile'], D2_COUNT: ['대수', 'Count'], D2_VENTS: ['환기', 'Ventilation'],
-    D2_SUP: ['송풍 팬(양압)', 'Supply fan'], D2_EXH: ['배기 팬(음압)', 'Exhaust fan'], D2_VENT: ['자연 환기구', 'Natural vent'], D2_CIRC: ['순환 팬', 'Circulation fan'],
+    D2_BOILER_L: ['없음\n고정식\n이동식', 'None\nFixed\nMobile'], D2_VENTS: ['환기', 'Ventilation'],
+    D2_VENT: ['자연 환기구', 'Natural vent'], D2_CIRC: ['순환 팬', 'Circulation fan'],
     D2_HRV: ['열회수 환기기', 'Heat-recovery ventilator'], D2_DOOR: ['출입문', 'Doors'], D2_OPEN: ['전면 개방', 'Full-opening end'],
     D2_OTHER_EQ: ['그 밖의 설비', 'Other equipment'], D2_HUMID: ['가습기', 'Humidifier'], D2_STEAM: ['스팀 소독', 'Steam sterilizer'],
     D2_ENV: ['재배 환경: 재배사', 'Growing environment: house'], D2_CROPS: ['키우는 작물', 'Crops'], D2_CROP_mushroom: ['양송이', 'Button mushroom'],
@@ -441,10 +441,12 @@
     D2_CIRC_TYPE: ['순환 쓰는 방식', 'Circulation use'], D2_CIRC_TYPE_L: ['기본(늘 켬)\n표면 건조(관수 뒤에만)', 'Even out (always on)\nSurface drying (after watering)'],
     D2_METHOD_NOTE: ['재배법은 기본값으로 채워져 있습니다. 그대로 써도 됩니다', 'The growing method is pre-filled with defaults'], D2_NEED_CROP: ['작물을 하나 이상 고르세요', 'Choose at least one crop'],
     D2_START_WHY: ['재배사마다 지금 상태를 고르세요. 나중에 해도 됩니다', 'Choose each house\'s status. You can do this later'],
-    D2_ST_L: ['진행 중\n입상 예정\n비어 있음', 'Growing\nPlanned\nEmpty'], D2_TON: ['배지 무게(톤)', 'Compost (tonnes)'], D2_TIERS: ['채운 단 수', 'Filled tiers'],
+    D2_ST_L: ['진행 중\n비어 있음', 'Growing\nEmpty'], D2_STAGE_NOW: ['지금 단계', 'Current stage'],
+    D2_STAGE_START: ['그 단계가 시작된 날', 'Date this stage began'], D2_NEXT_LOAD: ['다음 입상 예정일(있으면)', 'Next loading date (if known)'],
+    D2_FAN: ['환기 팬(배기 또는 송풍)', 'Ventilation fan (exhaust or supply)'], D2_TON: ['배지 무게(톤)', 'Compost (tonnes)'], D2_TIERS: ['채운 단 수', 'Filled tiers'],
     D2_TIERS_FMT: ['약 %s단 분량', 'About %s tiers'], D2_THIN: ['배지가 얇습니다. %d단 정도가 맞습니다', 'Compost is thin: about %d tiers fits'],
-    D2_NEED_DATE: ['입상일을 넣으세요', 'Enter the loading date'], D2_RUN_PAST: ['진행 중인 작기의 입상일은 오늘이거나 지난 날입니다', 'A running cycle must have started today or earlier'],
-    D2_PLAN_FUTURE: ['입상 예정일은 오늘이거나 앞날입니다', 'A planned cycle must start today or later'],
+    D2_NEED_DATE: ['입상일을 넣으세요', 'Enter the loading date'], D2_RUN_PAST: ['그 단계가 시작된 날은 오늘이거나 지난 날입니다', 'The stage must have begun today or earlier'],
+    D2_PLAN_FUTURE: ['다음 입상 예정일은 오늘이거나 앞날입니다', 'The next loading date must be today or later'],
     D2_IMPACT: ['진행 중인 작기에 미치는 영향', 'Effect on running cycles'], D2_IMPACT_NONE: ['진행 중인 작기에 바뀌는 것이 없습니다', 'Nothing changes for running cycles'],
     D2_IMP_HUMID_OFF: ['%s: 가습기를 빼면 바닥 물 뿌리기가 생깁니다', '%s: without a humidifier, floor misting is added'],
     D2_IMP_HUMID_ON: ['%s: 가습기를 넣으면 남은 바닥 물 뿌리기가 빠집니다', '%s: with a humidifier, remaining floor misting is removed'],
@@ -2726,10 +2728,11 @@
   var DM_BLD = { floor: 50, height: 4.5, insul: 'panel', frontName: '', backName: '', doorsF: 1, doorsB: 1, openEnd: 'front', facing: '' };   // 평, m. 이름이 비면 화면이 "앞/뒤"
   var DM_BED = { rows: 2, tiers: 4, width: 1.35, length: 18 };          // m
   var DM_INSUL = { panel: { u: 0.37, leak: 1 }, urethane: { u: 0.22, leak: 1 }, passive: { u: 0.12, leak: 0, hrv: 0.75 } };
-  /* 설비 기본(8.1). mode = manual 수동 제어 / self 자체 제어 / int 통합 제어(1.3) */
-  var DM_EQUIP = { ac: { has: true, coolKw: 23, heatKw: 20 }, boiler: { type: 'mobile', count: 1, mode: 'manual' },
-                   sup: { has: true, count: 1, mode: 'manual' }, exh: { has: true, count: 1, mode: 'manual' }, vent: { has: true, mode: 'manual' },
-                   circ: { has: true, count: 2, mode: 'manual' }, door: { mode: 'manual' }, open: { mode: 'manual' },
+  /* 설비 기본(8.1). mode = manual 수동 제어 / self 자체 제어 / int 통합 제어(1.3).
+   * 개발자 12-01: 배기·송풍은 구분하지 않고 "환기 팬" 하나(보통 한 가지만 있음, 둘 다 있으면 함께), 대수는 묻지 않음(쓰는 곳이 없음) */
+  var DM_EQUIP = { ac: { has: true, coolKw: 23, heatKw: 20 }, boiler: { type: 'mobile', mode: 'manual' },
+                   fan: { has: true, mode: 'manual' }, vent: { has: true, mode: 'manual' },
+                   circ: { has: true, mode: 'manual' }, door: { mode: 'manual' }, open: { mode: 'manual' },
                    humid: { has: true }, steam: { has: false }, hrv: { has: false, mode: 'manual', bypass: true } };
   /* 환기 단계(5장 14, 12-01 확정)와 기본 상태. 'auto|off' = 통합 제어면 자동, 아니면 끔. fan = 배기 또는 송풍(한 칸) */
   var DM_VENT_STAGES = ['postHeat', 'postCool', 'postEnd', 'myc', 'case', 'pin', 'grow'];
@@ -2796,6 +2799,22 @@
   function dmFac(farm, id) { return farm.fac.filter(function (f) { return f.id === id; })[0] || null; }
   function dmGrowFacs(farm, all) { return farm.fac.filter(function (f) { return f.kind === 'grow' && (all || f.active); }).sort(function (a, b) { return a.order - b.order; }); }
   function dmActiveCycleRef(farm, facId) { return farm.cycles.filter(function (c) { return c.active && c.fac === facId; })[0] || null; }
+  /* 옛 설비 모양(송풍·배기 따로, 대수) → 환기 팬 하나(12-01). 농장 파일을 읽을 때마다 */
+  function dmNormEquip(e) {
+    if (!e) return e;
+    if ((e.sup || e.exh) && !e.fan) {
+      var s = e.sup || {}, x = e.exh || {};
+      e.fan = { has: s.has !== false || x.has !== false, mode: s.mode === 'int' && (x.mode === 'int' || x.has === false) ? 'int' : s.mode === 'self' || x.mode === 'self' ? 'self' : 'manual' };
+    }
+    delete e.sup; delete e.exh;
+    ['fan', 'circ', 'boiler'].forEach(function (k) { if (e[k]) delete e[k].count; });
+    return e;
+  }
+  function dmNormFarm(f) {
+    dmNormEquip(f.equip.base);
+    Object.keys(f.equip.byFac || {}).forEach(function (k) { dmNormEquip(f.equip.byFac[k]); });
+    return f;
+  }
   /* 설비: 그 시설에서 다른 것만 byFac에 */
   function dmEquip(farm, facId) {
     var e = dmClone(farm.equip.base), d = farm.equip.byFac[facId] || {};
@@ -2852,6 +2871,21 @@
     });
     return m;
   }
+  function dmDiffDays(a, b) { var p = a.split('-'), q = b.split('-'); return Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - Date.UTC(+q[0], +q[1] - 1, +q[2])) / 86400000); }
+  /* 고를 수 있는 단계(진행 중 등록) — 그 작물과 도입 형태의 순서에서 폐상만 뺌 */
+  function dmStageKeys(farm, facId, crop, state) {
+    return dmNewCycle(farm, facId, crop, '2000-01-01', { state: state }).stages.map(function (s) { return s.k; }).filter(function (k) { return k !== 'end'; });
+  }
+  /* 진행 중인 작기 등록(개발자 12-01): 지금 단계 + 그 단계가 시작된 날. 입상일은 기본 간격으로 거꾸로 셈, 그 단계는 실제 날짜 */
+  function dmRegisterCycle(farm, facId, crop, stageKey, day, media) {
+    var probe = dmNewCycle(farm, facId, crop, '2000-01-01', media), sd = dmStageDates(probe);
+    if (!sd[stageKey]) throw new Error('stage');
+    var start = dmAddDays(day, -dmDiffDays(sd[stageKey].d, '2000-01-01'));
+    var c = dmNewCycle(farm, facId, crop, start, media);
+    c.stages.forEach(function (s) { if (s.k === stageKey) s.act = day; });
+    c.reg = { stage: stageKey, d: day };   /* 등록한 단계 — 그 앞 할 일은 "등록 전 완료"(3단계) */
+    return c;
+  }
   /* 작기를 농장 목록에 넣음 — 한 재배사에 진행 중인 작기는 하나(7장 2) */
   function dmAddCycle(farm, c) {
     if (dmActiveCycleRef(farm, c.fac)) throw new Error('active cycle exists');
@@ -2873,11 +2907,11 @@
   /* 1단계(v:1) → 2. farm.v1 = { farm:{crop, area, humid, boiler, media}, houses:[{id,name,area}], cycles:[{id,house,start,active}] } */
   function dmMigrateFarm(o) {
     if (!o) return dmNewFarm();
-    if (o.v === DM_V) return o;
+    if (o.v === DM_V) return dmNormFarm(o);
     var n = dmNewFarm(), f = o.farm || {};
     (o.houses || []).forEach(function (h, i) { n.fac.push({ id: h.id, kind: 'grow', name: h.name, order: i, active: true }); });
     n.equip.base.humid.has = f.humid !== false;
-    if (f.boiler) { n.equip.base.boiler.type = f.boiler.type === 'fixed' ? 'fixed' : 'mobile'; n.equip.base.boiler.count = f.boiler.count || 1; }
+    if (f.boiler) n.equip.base.boiler.type = f.boiler.type === 'fixed' ? 'fixed' : 'mobile';
     n.byCrop.mushroom.media.state = f.media || 1;
     n.cycles = (o.cycles || []).map(function (c) { return { id: c.id, fac: c.house, crop: 'mushroom', start: c.start, active: !!c.active }; });
     return n;
@@ -2939,6 +2973,7 @@
   function dShow(s) { var d = dParse(s); return (d.getMonth() + 1) + '/' + d.getDate(); }
 
   var dl = { farm: null, cyc: {}, loaded: false, loading: false, err: '', day: '' };
+  var dyTop = false;   /* 다음 그리기에서 맨 위로(마법사 쪽을 넘길 때) */
   var wz = null;   /* 마법사 상태 { mode, step, f(작업 복사본), names, scheme, setup[], remove{}, stop{}, apply, loc } */
   function dyLoad() {
     if (dl.loading) return Promise.resolve();
@@ -3005,7 +3040,8 @@
     else if (!dmGrowFacs(dl.farm).length) h = dyHead(Wt('DY_TITLE')) + '<div class="help" style="padding-top:14px">' + esc(Wt('D2_SETUP_CARD')) + '</div>' +
       '<div class="sfoot"><button class="primary" data-wopen="new">' + esc(Wt('D2_REGISTER')) + '</button></div>';
     else h = dyHomeHtml();
-    var body = $('sheetBody'), top = body.scrollTop;
+    var body = $('sheetBody'), top = dyTop ? 0 : body.scrollTop;   /* 같은 쪽을 다시 그릴 때만 위치 유지 */
+    dyTop = false;
     body.innerHTML = h;
     body.scrollTop = top;
   }
@@ -3117,20 +3153,19 @@
   function wzStep3() {
     var e = wz.f.equip.base, pas = wz.f.bld.insul === 'passive';
     var mode = function (k) { return e[k] && (e[k].has !== false) ? wzF('', wzSeg('f.equip.base.' + k + '.mode', ['manual', 'self', 'int'], 'D2_MODE_L', e[k].mode)) : ''; };
-    var mean = function (k, label, cnt) {
+    var mean = function (k, label) {
       var has = e[k].has !== false;
-      return wzF(Wt(label), (cnt && has ? wzNum('f.equip.base.' + k + '.count', e[k].count || 1, 1, 1, 10) + ' ' : '') + wzTg('f.equip.base.' + k + '.has', has)) + mode(k);
+      return wzF(Wt(label), wzTg('f.equip.base.' + k + '.has', has)) + mode(k);
     };
     var h = '<div class="help" style="padding-top:10px">' + esc(Wt('D2_EQUIP_WHY')) + '</div><div class="help">' + esc(Wt('D2_MODE_WHY')) + '</div>' +
       wzF(Wt('D2_AC'), wzTg('f.equip.base.ac.has', e.ac.has));
     if (e.ac.has) h += wzF(Wt('D2_AC_COOL'), wzNum('f.equip.base.ac.coolKw', e.ac.coolKw, 1, 1, 200)) + wzF(Wt('D2_AC_HEAT'), wzNum('f.equip.base.ac.heatKw', e.ac.heatKw, 1, 0, 200));
     h += wzF(Wt('DY_BOILER'), wzSeg('f.equip.base.boiler.type', ['none', 'fixed', 'mobile'], 'D2_BOILER_L', e.boiler.type));
-    if (e.boiler.type !== 'none') h += wzF(Wt('D2_COUNT'), wzNum('f.equip.base.boiler.count', e.boiler.count, 1, 1, 10)) +
-      wzF('', wzSeg('f.equip.base.boiler.mode', ['manual', 'int'], 'D2_BMODE_L', e.boiler.mode === 'int' ? 'int' : 'manual'));
+    if (e.boiler.type !== 'none') h += wzF('', wzSeg('f.equip.base.boiler.mode', ['manual', 'int'], 'D2_BMODE_L', e.boiler.mode === 'int' ? 'int' : 'manual'));
     h += '<div class="dygroup">' + esc(Wt('D2_VENTS')) + '</div>';
-    if (pas) h += mean('hrv', 'D2_HRV', false);
-    else h += mean('sup', 'D2_SUP', true) + mean('exh', 'D2_EXH', true) + mean('vent', 'D2_VENT', false);
-    h += mean('circ', 'D2_CIRC', true) +
+    if (pas) h += mean('hrv', 'D2_HRV');
+    else h += mean('fan', 'D2_FAN') + mean('vent', 'D2_VENT');
+    h += mean('circ', 'D2_CIRC') +
       wzF(Wt('D2_DOOR'), '') + wzF('', wzSeg('f.equip.base.door.mode', ['manual', 'self', 'int'], 'D2_MODE_L', e.door.mode)) +
       (wz.f.bld.openEnd !== 'none' ? wzF(Wt('D2_OPEN'), '') + wzF('', wzSeg('f.equip.base.open.mode', ['manual', 'self', 'int'], 'D2_MODE_L', e.open.mode)) : '') +
       '<div class="dygroup">' + esc(Wt('D2_OTHER_EQ')) + '</div>' +
@@ -3148,30 +3183,38 @@
       h += '<div class="dygroup">' + esc(dyCropName(k)) + '</div>' +
         wzF(Wt('D2_MAT'), wzSeg('f.byCrop.' + k + '.media.mat', DM_MATS, 'D2_MAT_L', bc.media.mat)) +
         wzF(Wt('D2_STATE'), wzSeg('f.byCrop.' + k + '.media.state', [1, 2, 3], 'DY_MEDIA_L', bc.media.state)) +
-        wzF(Wt('D2_RECASE'), wzSeg('m.' + k + '.recase.count', [1, 2, 3], 'D2_N123', mt('recase').count)) +
+        (k === 'sinryeong' ? wzF(Wt('D2_RECASE'), wzSeg('m.' + k + '.recase.count', [1, 2, 3], 'D2_N123', mt('recase').count)) : '') +   /* 양송이는 후토 1회 */
         wzF(Wt('D2_CIRC_TYPE'), wzSeg('m.' + k + '.circType', ['base', 'dry'], 'D2_CIRC_TYPE_L', mt('circType'))) +
         '<div class="help">' + esc(Wt('D2_METHOD_NOTE')) + '</div>';
     });
     return h;
   }
-  /* 처음 설치의 마지막: 재배사마다 지금 상태(진행 중 / 입상 예정 / 비어 있음) → 작기 */
+  /* 처음 설치의 마지막: 재배사마다 지금 상태(개발자 12-01) — 진행 중 = 지금 단계 + 그 단계가 시작된 날 / 비어 있음(= 입상 전) = 다음 입상 예정일(있으면) */
   function wzStartStep() {
     var names = wzNames(wz.n), today = dToday();
     while (wz.setup.length < wz.n) {
       var k0 = wz.f.crops[0], bc = wz.f.byCrop[k0];
-      wz.setup.push({ st: wz.setup.length === 0 ? 'run' : 'none', crop: k0, start: today, mat: bc.media.mat, state: bc.media.state, ton: 10, tiers: Math.min(7, wz.f.bed.rows * wz.f.bed.tiers) });
+      wz.setup.push({ st: wz.setup.length === 0 ? 'run' : 'none', crop: k0, stage: 'load', day: today, next: '', mat: bc.media.mat, state: bc.media.state, ton: 10, tiers: Math.min(7, wz.f.bed.rows * wz.f.bed.tiers) });
     }
     var h = '<div class="help" style="padding-top:10px">' + esc(Wt('D2_START_WHY')) + '</div>';
     names.forEach(function (nm, i) {
       var c = wz.setup[i];
       if (wz.f.crops.indexOf(c.crop) < 0) c.crop = wz.f.crops[0];
-      h += '<div class="dygroup">' + esc(nm) + '</div>' + wzF('', wzSeg('setup.' + i + '.st', ['run', 'plan', 'none'], 'D2_ST_L', c.st));
-      if (c.st === 'none') return;
-      var std = DM_CROPS[c.crop].media, cap = c.ton * 1000 / (wzTierArea() * std.std), kgm2 = c.ton * 1000 / (wzTierArea() * c.tiers);
+      h += '<div class="dygroup">' + esc(nm) + '</div>' + wzF('', wzSeg('setup.' + i + '.st', ['run', 'none'], 'D2_ST_L', c.st));
+      if (c.st === 'none') {
+        h += wzF(Wt('D2_NEXT_LOAD'), '<input type="date" data-wdate="setup.' + i + '.next" value="' + (c.next || '') + '" min="' + today + '">');
+        if (!c.next) return;
+      }
       if (wz.f.crops.length > 1) h += wzF(Wt('D2_CROP'), wzSeg('setup.' + i + '.crop', wz.f.crops, wz.f.crops.map(dyCropName), c.crop));
-      h += wzF(Wt('DY_LOAD_DATE'), '<input type="date" data-wdate="setup.' + i + '.start" value="' + c.start + '"' + (c.st === 'run' ? ' max="' + today + '"' : ' min="' + today + '"') + '>') +
-        wzF(Wt('D2_MAT'), wzSeg('setup.' + i + '.mat', DM_MATS, 'D2_MAT_L', c.mat)) +
-        wzF(Wt('D2_STATE'), wzSeg('setup.' + i + '.state', [1, 2, 3], 'DY_MEDIA_L', c.state)) +
+      h += wzF(Wt('D2_STATE'), wzSeg('setup.' + i + '.state', [1, 2, 3], 'DY_MEDIA_L', c.state));
+      if (c.st === 'run') {
+        var keys = dmStageKeys(wz.f, null, c.crop, c.state);
+        if (keys.indexOf(c.stage) < 0) c.stage = keys[0];
+        h += wzF(Wt('D2_STAGE_NOW'), wzSeg('setup.' + i + '.stage', keys, keys.map(dyStName), c.stage)) +
+          wzF(Wt('D2_STAGE_START'), '<input type="date" data-wdate="setup.' + i + '.day" value="' + c.day + '" max="' + today + '">');
+      }
+      var std = DM_CROPS[c.crop].media, cap = c.ton * 1000 / (wzTierArea() * std.std), kgm2 = c.ton * 1000 / (wzTierArea() * c.tiers);
+      h += wzF(Wt('D2_MAT'), wzSeg('setup.' + i + '.mat', DM_MATS, 'D2_MAT_L', c.mat)) +
         wzF(Wt('D2_TON'), wzNum('setup.' + i + '.ton', c.ton, 1, 1, 40), fmt(Wt('D2_TIERS_FMT'), (Math.round(cap * 10) / 10).toFixed(1))) +
         wzF(Wt('D2_TIERS'), wzNum('setup.' + i + '.tiers', c.tiers, 1, 1, wz.f.bed.rows * wz.f.bed.tiers));
       if (kgm2 < std.thin) h += '<div class="help red">' + esc(fmt(Wt('D2_THIN'), Math.max(1, Math.floor(cap)))) + '</div>';
@@ -3186,7 +3229,7 @@
       var a = dmEquip(o, f.id), b = dmEquip(n, f.id);
       if (a.humid.has && !b.humid.has) out.push(fmt(Wt('D2_IMP_HUMID_OFF'), f.name));
       if (!a.humid.has && b.humid.has) out.push(fmt(Wt('D2_IMP_HUMID_ON'), f.name));
-      var ch = ['sup', 'exh', 'vent', 'circ', 'door', 'open', 'hrv', 'boiler'].filter(function (k) { return JSON.stringify(a[k]) !== JSON.stringify(b[k]); });
+      var ch = ['fan', 'vent', 'circ', 'door', 'open', 'hrv', 'boiler'].filter(function (k) { return JSON.stringify(a[k]) !== JSON.stringify(b[k]); });
       if (ch.length) out.push(fmt(Wt('D2_IMP_EQUIP'), f.name));
       if (JSON.stringify(o.byCrop[ref.crop] && o.byCrop[ref.crop].method) !== JSON.stringify(n.byCrop[ref.crop] && n.byCrop[ref.crop].method)) out.push(fmt(Wt('D2_IMP_METHOD'), f.name));
     });
@@ -3215,10 +3258,10 @@
     if (wz.step === 5 && wz.mode === 'new') {
       var today = dToday();
       for (var i = 0; i < wz.n; i++) {
-        var c = wz.setup[i]; if (!c || c.st === 'none') continue;
-        if (!c.start) return Wt('D2_NEED_DATE');
-        if (c.st === 'run' && c.start > today) return Wt('D2_RUN_PAST');
-        if (c.st === 'plan' && c.start < today) return Wt('D2_PLAN_FUTURE');
+        var c = wz.setup[i]; if (!c) continue;
+        if (c.st === 'run' && !c.day) return Wt('D2_NEED_DATE');
+        if (c.st === 'run' && c.day > today) return Wt('D2_RUN_PAST');
+        if (c.st === 'none' && c.next && c.next < today) return Wt('D2_PLAN_FUTURE');
       }
     }
     return '';
@@ -3231,8 +3274,9 @@
       f.fac = f.fac.filter(function (x) { return x.kind !== 'grow' || dmActiveCycleRef(f, x.id); });
       names.forEach(function (nm, i) {
         var h = dmNewFac(f, 'grow', nm), s = wz.setup[i];
-        if (!s || s.st === 'none') return;
-        var c = dmNewCycle(f, h.id, s.crop, s.start, { mat: s.mat, state: s.state, ton: s.ton, tiers: s.tiers });
+        if (!s || (s.st === 'none' && !s.next)) return;
+        var md = { mat: s.mat, state: s.state, ton: s.ton, tiers: s.tiers };
+        var c = s.st === 'run' ? dmRegisterCycle(f, h.id, s.crop, s.stage, s.day, md) : dmNewCycle(f, h.id, s.crop, s.next, md);   /* 비어 있음 + 예정일 = 입상 예정 작기 */
         dmAddCycle(f, c); cycs.push(c);
       });
     } else {
@@ -3271,14 +3315,14 @@
     if (sheetRender !== renderDiary) return;
     var t = ev.target.closest('[data-wopen],[data-wgo],[data-wcancel],[data-wfinish],[data-wset],[data-wstep],[data-wcrop],[data-wloc]');
     if (!t) return;
-    if (t.hasAttribute('data-wopen')) { wzOpen(t.getAttribute('data-wopen')); return; }
-    if (t.hasAttribute('data-wcancel')) { wz = null; renderDiary(); return; }
+    if (t.hasAttribute('data-wopen')) { dyTop = true; wzOpen(t.getAttribute('data-wopen')); return; }
+    if (t.hasAttribute('data-wcancel')) { wz = null; dyTop = true; renderDiary(); return; }
     if (t.hasAttribute('data-wfinish')) { wzFinish(); return; }
     if (t.hasAttribute('data-wloc')) { wzLocate(); return; }
     if (t.hasAttribute('data-wgo')) {
       var d = +t.getAttribute('data-wgo');
       if (d > 0) { var e = wzValid(); if (e) { toast(e); return; } }
-      wz.step = Math.max(1, Math.min(WZ_LAST, wz.step + d)); $('sheetBody').scrollTop = 0; renderDiary(); return;
+      wz.step = Math.max(1, Math.min(WZ_LAST, wz.step + d)); dyTop = true; renderDiary(); return;
     }
     if (t.hasAttribute('data-wcrop')) {   /* 키우는 작물: 여럿, 하나는 남김 */
       var k = t.getAttribute('data-wcrop'), at = wz.f.crops.indexOf(k);
@@ -3314,7 +3358,7 @@
       var id = t.getAttribute('data-wrm');
       if (t.checked) wz.remove[id] = true; else delete wz.remove[id];
       renderDiary();
-    } else if (t.hasAttribute('data-wdate')) dmSetPath(wz, t.getAttribute('data-wdate'), t.value);
+    } else if (t.hasAttribute('data-wdate')) { dmSetPath(wz, t.getAttribute('data-wdate'), t.value); renderDiary(); }
   });
   $('sheet').addEventListener('input', function (ev) {   /* 글자 입력은 다시 그리지 않음(커서 유지) */
     if (sheetRender !== renderDiary || !wz) return;
