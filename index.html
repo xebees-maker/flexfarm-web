@@ -443,7 +443,7 @@
     D2_HRV: ['열회수 환기기', 'Heat-recovery ventilator'], D2_DOOR: ['출입문', 'Doors'], D2_OPEN: ['전면 개방', 'Full-opening end'],
     D2_OTHER_EQ: ['그 밖의 설비', 'Other equipment'], D2_HUMID: ['가습기', 'Humidifier'], D2_STEAM: ['스팀 소독', 'Steam sterilizer'],
     D2_ENV: ['재배 환경: 재배사', 'Growing environment: house'], D2_CROPS: ['키우는 작물', 'Crops'], D2_CROP_mushroom: ['양송이', 'Button mushroom'],
-    D2_CROP_sinryeong: ['신령버섯', 'Almond mushroom'], D2_CROP_OTHER: ['다른 작물(준비 중)', 'Other crops (coming)'], D2_MULTI: ['여럿 고를 수 있습니다', 'You can choose more than one'], D2_CROP: ['작물', 'Crop'],
+    D2_CROP_sinryeong: ['신령버섯', 'Almond mushroom'], D2_CROP_OTHER: ['다른 작물(준비 중)', 'Other crops (coming)'], D2_MULTI: ['여럿 고를 수 있습니다', 'You can choose more than one'], D2_SAVING: ['저장 중', 'Saving'], D2_CROP: ['작물', 'Crop'],
     D2_MAT: ['배지 재료', 'Compost'], D2_MAT_L: ['볏짚\n밀짚\n볏짚·밀짚 혼용\n폐면 포함', 'Rice straw\nWheat straw\nMixed straw\nWith cotton waste'],
     D2_STATE: ['도입 형태', 'Phase on arrival'], D2_RECASE: ['후토 횟수', 'Re-casings'], D2_N123: ['1회\n2회\n3회', '1\n2\n3'],
     D2_CIRC_TYPE: ['순환 쓰는 방식', 'Circulation use'], D2_CIRC_TYPE_L: ['기본(늘 켬)\n표면 건조(관수 뒤에만)', 'Even out (always on)\nSurface drying (after watering)'],
@@ -2957,10 +2957,13 @@
       });
     });
   }
-  /* 저장 — 작기 파일 먼저, 농장 파일 나중(농장 목록이 없는 작기를 가리키지 않게) */
-  function dmSave(save, farm, cycs) {
-    return (cycs || []).reduce(function (p, c) { return p.then(function () { return save(c.id, c); }); }, Promise.resolve())
-      .then(function () { return farm ? save('farm', farm) : null; });
+  /* 저장 — 작기 파일들은 동시에, 농장 파일은 그 뒤(농장 목록이 없는 작기를 가리키지 않게). prog(끝난 수, 전체)는 진행 표시용(12-01) */
+  function dmSave(save, farm, cycs, prog) {
+    var list = cycs || [], total = list.length + (farm ? 1 : 0), done = 0;
+    var step = function (r) { done++; if (prog) prog(done, total); return r; };
+    if (prog) prog(0, total);
+    return Promise.all(list.map(function (c) { return save(c.id, c).then(step); }))
+      .then(function () { return farm ? save('farm', farm).then(step) : null; });
   }
   /*@DM_END@*/
 
@@ -3309,11 +3312,14 @@
       if (!wz.shared[k]) cur.forEach(function (x) { x.active = false; });
     });
     var bad = dmCheck(f); if (bad.length) { toast(Wt('DY_SAVE_FAIL') + ' (' + bad[0] + ')'); return; }
-    dmSave(dySave, f, cycs).then(function () {
+    /* 누른 즉시 진행 표시(12-01 개발자: 저장이 오래 걸리는데 아무 표시가 없었음 — 원격이면 요청마다 서버를 거침). 가림막이 단추를 막아 두 번 저장 안 됨 */
+    busyStart('D2_SAVING');
+    dmSave(dySave, f, cycs, function (d, n) { busySet(n ? d / n : null); }).then(function () {
+      busyEnd();
       dl.farm = f;
       cycs.forEach(function (c) { if (c.end) delete dl.cyc[c.id]; else dl.cyc[c.id] = c; });
-      wz = null; toast(Wt('SAVED')); renderDiary(); renderDiaryCard();
-    }).catch(function () {});
+      wz = null; dyTop = true; toast(Wt('SAVED')); renderDiary(); renderDiaryCard();
+    }).catch(function () { busyEnd(); });
   }
   function wzLocate() {
     if (!navigator.geolocation) { toast(Wt('D2_LOC_FAIL')); return; }
