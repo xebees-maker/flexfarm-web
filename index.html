@@ -259,6 +259,10 @@
   .dxsev { font-size:11px; margin-left:4px; letter-spacing:-1px; } .dxsev.s3 { color:var(--red); } .dxsev.s2 { color:#d97706; } .dxsev.s1 { color:var(--muted); }
   .dxstars { color:#d97706; white-space:nowrap; font-size:13px; } .dxstars i { font-style:normal; color:var(--line); }
   .dxhyp { color:var(--text); }
+  .d6note { background:rgba(234,88,12,.08); } .d6note .grow > div:first-child { color:#c2410c; font-weight:600; }
+  .d6vrow { padding:8px 14px; border-bottom:1px solid var(--line); } .d6vrow > span:first-child { display:block; font-size:13px; font-weight:600; margin-bottom:4px; }
+  .d6vchips { display:flex; flex-wrap:wrap; gap:4px; }
+  .field select { max-width:46%; }
   .dxlegend { position:sticky; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:8px 14px; font-size:12px; color:var(--muted); }
   /* 여럿 고르기: 둥근 칩 + 네모 체크(한 가지만 고르는 .wzseg와 모양을 다르게) */
   .field.wzblock > label { flex-basis:100%; }
@@ -461,7 +465,20 @@
     D2_OTHER_EQ: ['그 밖의 설비', 'Other equipment'], D2_HUMID: ['가습기', 'Humidifier'], D2_STEAM: ['스팀 소독', 'Steam sterilizer'],
     D2_ENV: ['재배 환경: 재배사', 'Growing environment: house'], D2_CROPS: ['키우는 작물', 'Crops'], D2_CROP_mushroom: ['양송이', 'Button mushroom'],
     D2_CROP_sinryeong: ['신령버섯', 'Almond mushroom'], D2_CROP_OTHER: ['다른 작물(준비 중)', 'Other crops (coming)'], D2_MULTI: ['여럿 고를 수 있습니다', 'You can choose more than one'], D2_SAVING: ['저장 중', 'Saving'],
-    D5_FARM: ['농장', 'Farm'], D5_FARM_SUB: ['공용 시설(저온 저장고, 건조기)과 설비', 'Shared facilities and equipment'],
+    D5_FARM: ['농장', 'Farm'],
+    D6_TITLE: ['연결과 기준', 'Links & limits'], D6_MEAS_LOADING: ['측정값 받는 중', 'Loading measurements'], D6_MEAS_FAIL: ['측정값을 받지 못했습니다', 'Could not load measurements'],
+    D6_MEAS_WAIT: ['측정값 받기 전', 'measurements not loaded'], D6_MEAS_NOCALC: ['계산 준비 중', 'not computed yet'], D6_NEED_FMT: ['연결이 필요한 설비 %d', '%d equipment need linking'],
+    D6_NEED_WHY: ['통합 제어로 정한 설비입니다. 플렉스팜의 출력(릴레이)에 이으면 진단의 자동 제한이 바로 실행됩니다', 'Set as integrated. Link them to outputs (relays) so remedies can run them'],
+    D6_RELAYS: ['출력(릴레이) → 재배사·설비', 'Outputs (relays) → house & equipment'], D6_NO_RELAY: ['출력이 없습니다', 'No outputs'],
+    D6_METERS: ['측정기 → 재배사·자리', 'Meters → house & position'], D6_NO_METER: ['연결된 측정기가 없습니다', 'No meters'], D6_NONE: ['없음', 'None'],
+    D6_POS_F: ['앞쪽', 'Front'], D6_POS_M: ['가운데', 'Middle'], D6_POS_B: ['뒤쪽', 'Back'], D6_COOL: ['냉방', 'Cooling'], D6_HEAT: ['난방', 'Heating'],
+    D6_JUDGE: ['%s 판정과 경보 기준', '%s: judgement limits'], D6_TMARGIN: ['온도 여유', 'Temperature margin'], D6_RHMARGIN: ['습도 여유', 'Humidity margin'],
+    D6_BOILEROFF: ['보일러 끄는 온도(후발효)', 'Boiler off at (pasteurization)'], D6_ACTIVECOOL: ['적극 하온 온도(후발효)', 'Active cooling at (pasteurization)'],
+    D6_VENT: ['%s 단계별 환기', '%s: ventilation by stage'], D6_BYFAC: ['재배사별 설비', 'Equipment by house'],
+    D6_BYFAC_WHY: ['기본과 다른 재배사만 고르세요. 켜진 것이 그 재배사에 있는 설비입니다', 'Change only houses that differ. Highlighted = present'], D6_DIFF: ['기본과 다름', 'differs'],
+    D6_VS_postHeat: ['후발효 가온·정열·숙성', 'Pasteurization: heat-up to conditioning'], D6_VS_postCool: ['후발효 하온', 'Pasteurization: cool-down'], D6_VS_postEnd: ['후발효 마무리', 'Pasteurization: finish'],
+    D6_VS_myc: ['접종·균사 생장', 'Spawning & spawn run'], D6_VS_case: ['복토·후토', 'Casing & re-casing'], D6_VS_pin: ['발이', 'Pinning'], D6_VS_grow: ['생육', 'Growing'],
+    D6_ST_on: ['켬', 'on'], D6_ST_off: ['끔', 'off'], D6_ST_open: ['열림', 'open'], D6_ST_closed: ['닫힘', 'closed'], D6_ST_auto: ['자동', 'auto'], D6_ST_water: ['관수 뒤에만', 'after watering'], D5_FARM_SUB: ['공용 시설(저온 저장고, 건조기)과 설비', 'Shared facilities and equipment'],
     D5_ENTRY: ['문제가 있어요', 'Something is wrong'], D5_ENTRY_SUB: ['증상을 고르면 원인과 대책을 알려 드립니다', 'Pick the symptoms to see causes and remedies'],
     D5_TITLE: ['%s 문제', '%s: problems'], D5_WHICH: ['어떤 문제인가요?', 'What is the problem?'],
     D5_OTHER: ['지금 단계 외 문제 %d', 'Other stages: %d'], D5_OTHER_FARM: ['그 밖의 문제 %d', 'Others: %d'], D5_CAUSES: ['원인(가능성 높은 순)', 'Causes (most likely first)'],
@@ -3208,7 +3225,7 @@
     if (!dl.loading && (!dl.loaded && !dl.err || dl.day && dl.day !== dToday())) dyLoad();
   }
   function openDiary() {
-    wz = null; dv.fac = null; dv.dx = null;
+    wz = null; dv.fac = null; dv.dx = null; dv.set = false;
     openSheet(renderDiary);
     if (!dl.loaded) dyLoad();
   }
@@ -3231,7 +3248,7 @@
   /* ── 오늘(깊이 1)과 작기(깊이 2) — 3·4단계(12-01). 설계 3장 화면, 4장 시나리오 ──
    * 오늘: 7일 띠(내 일의 양, 누르면 그날), 밀린 일, 재배사별 할 일(머리를 누르면 작기), 체크로 완료(입력 없는 일), 할 일 창(입력, 날짜 옮기기, 이번엔 안 함).
    * 작기: 배지, 단계와 날짜(실제/확정/예상, 누르면 단계 날짜 창), 기록, 작기 마침. 저장은 매번 진행 표시(3장 3-1). */
-  var dv = { fac: null, dx: null, dxSel: {}, dxDone: {} };   /* fac = 작기 화면의 재배사, dx = 문제 진단 자리(재배사 id 또는 'farm'), dxSel = 자리별 고른 문제 */
+  var dv = { fac: null, dx: null, dxSel: {}, dxDone: {}, set: false, sf: null, meas: {} };   /* set = 연결과 기준 화면(sf = 작업 복사본) */   /* fac = 작기 화면의 재배사, dx = 문제 진단 자리(재배사 id 또는 'farm'), dxSel = 자리별 고른 문제 */
   function dyCycs() { return Object.keys(dl.cyc).map(function (k) { return dl.cyc[k]; }); }
   function dyTaskName(t) { return t.name || Wt('DY_T_' + t.k); }   /* name = 문제 진단이 넣은 할 일 */
   function dyMine(x) { return x.t.who === 'me' && !x.t.opt; }
@@ -3239,6 +3256,7 @@
   function dyDayLabel(d) { var x = dParse(d); return Wt('D3_WD').split('\n')[x.getDay()]; }
   function dyTodayTitle() { var x = new Date(); return fmt(Wt('D3_TODAY_FMT'), x.getMonth() + 1, x.getDate(), Wt('D3_WD').split('\n')[x.getDay()]); }
   function dyHomeHtml() {
+    if (dv.set) return dySetHtml();
     if (dv.dx) return dyDiagHtml(dv.dx);
     if (dv.fac) return dyCycleHtml(dv.fac);
     var today = dToday(), cycs = dyCycs(), wk = dyWeek(), items = dmItems(cycs, wk[0], wk[6]);
@@ -3246,7 +3264,7 @@
       var n = items.filter(function (x) { return x.d === d && dyMine(x) && !x.done; }).length;
       return '<button class="dyday' + (i === 0 ? ' today' : '') + (n === 0 ? ' free' : '') + '" data-dday="' + d + '"><span>' + esc(dyDayLabel(d)) + '</span><b>' + dParse(d).getDate() + '</b>' +
         '<i>' + new Array(Math.min(n, 4) + 1).join('&bull;') + '</i></button>';
-    }).join('') + '</div><div class="help">' + esc(Wt('D3_WEEK_WHY')) + '</div>';
+    }).join('') + '</div><div class="help">' + esc(Wt('D3_WEEK_WHY')) + '</div>' + dyBindNotice();
     var od = dmOverdue(cycs, today);
     if (od.length) h += '<div class="dygroup red">' + esc(Wt('DY_OVERDUE')) + '</div>' + od.map(function (x) { return dyRow(x, true); }).join('');
     var td = items.filter(function (x) { return x.d === today; });
@@ -3260,7 +3278,7 @@
       h += dyDxEntry(f.id);
     });
     h += '<div class="dyhead"><b>' + esc(Wt('D5_FARM')) + '</b></div>' + dyFarmTasksHtml() + dyDxEntry('farm');
-    return h + '<div class="sfoot"><button data-wopen="edit">' + esc(Wt('D2_FARM_SET')) + '</button></div>';
+    return h + '<div class="sfoot"><button data-dset="1">' + esc(Wt('D6_TITLE')) + '</button><button data-wopen="edit">' + esc(Wt('D2_FARM_SET')) + '</button></div>';
   }
   function dyDxEntry(p) { return '<div class="dyrow tap dxentry" data-dxopen="' + p + '"><div class="grow"><div>' + esc(Wt('D5_ENTRY')) + '</div><div class="sub">' + esc(Wt('D5_ENTRY_SUB')) + '</div></div><span class="chev">&rsaquo;</span></div>'; }
   function dyRow(x, showDate) {
@@ -3426,7 +3444,7 @@
     if (!t) return;
     if (t.hasAttribute('data-dday')) dyDayModal(t.getAttribute('data-dday'));
     else if (t.hasAttribute('data-dcyc')) { dv.fac = t.getAttribute('data-dcyc'); dyTop = true; renderDiary(); }
-    else if (t.hasAttribute('data-dhome')) { if (dv.dx) dv.dx = null; else dv.fac = null; dyTop = true; renderDiary(); }
+    else if (t.hasAttribute('data-dhome')) { if (dv.set) { dv.set = false; dv.sf = null; } else if (dv.dx) dv.dx = null; else dv.fac = null; dyTop = true; renderDiary(); }
     else if (t.hasAttribute('data-dck')) dyCheck(t.getAttribute('data-dck'));
     else if (t.hasAttribute('data-dtask')) dyTaskModal(t.getAttribute('data-dtask'));
     else if (t.hasAttribute('data-dstage')) dyStageModal(t.getAttribute('data-dstage'));
@@ -3484,7 +3502,7 @@
   /* ── 판정 자료(FMEA 17.2): 일지는 지금, 측정은 측정기 연결(6단계) 뒤 ── */
   var DX_MEAS = ['배지 온도', '실내 온도', '습도', '습도 변동 폭', 'CO2', 'CO2 감쇠', '단 온도 차', '단 습도 차', '암모니아', '정열 누적 시간', '온도 변화율',
                  '후발효 송풍 켜짐', '문 열림', '실내 온도 이탈 폭', '보일러 끈 때 배지 온도', '보일러 꺼진 뒤 배지 온도'];
-  var DX_UNIT = { '배지 온도': '°C', '실내 온도': '°C', '습도': '%', '관수량': ' L', '발이 뒤 관수': 'D5_TIMES', '옆 동 발병 기록': 'D5_CASES', '배지량': ' kg/㎡' };
+  var DX_UNIT = { '배지 온도': '°C', '실내 온도': '°C', '습도': '%', 'CO2': ' ppm', '암모니아': ' ppm', '습도 변동 폭': '%', '실내 온도 이탈 폭': '°C', '관수량': ' L', '발이 뒤 관수': 'D5_TIMES', '옆 동 발병 기록': 'D5_CASES', '배지량': ' kg/㎡' };
   function dxRange(c, per) {
     var today = dToday(), n = dyNow(c);
     var from = per === '1일' ? today : per === '3일' ? dmAddDays(today, -2) : per === '7일' ? dmAddDays(today, -6) : per === '단계' ? (n.cur ? n.cur.d : today) : c.start;
@@ -3502,7 +3520,7 @@
   function dxDays(from, to) { var out = []; for (var d = from; d <= to; d = dmAddDays(d, 1)) out.push(d); return out; }
   /* 자료 하나 → 그 기간의 값 배열(날마다) 또는 { none: 까닭 문구 키 } */
   function dxSeries(c, name, per) {
-    if (DX_MEAS.indexOf(name) >= 0) return { none: 'D5_NO_METER' };
+    if (DX_MEAS.indexOf(name) >= 0) return d6MeasSeries(c, name, per);   /* 측정 — 재배사에 이은 측정기의 콘 통계(6단계) */
     var r = dxRange(c, per), days = dxDays(r[0], r[1]);
     if (name === '배지량') { var b = dl.farm.bed; return c.media.ton && c.media.tiers ? [c.media.ton * 1000 / (b.width * b.length * c.media.tiers)] : { none: 'D5_NO_REC' }; }
     if (name === '관수량') { var w = dxWaterByDay(c); return days.map(function (d) { return w[d] || 0; }); }
@@ -3670,12 +3688,203 @@
     if (sheetRender !== renderDiary || wz) return;
     var t = ev.target.closest('[data-dxopen],[data-xf],[data-xc],[data-xa],[data-dfk]');
     if (!t) return;
-    if (t.hasAttribute('data-dxopen')) { dv.dx = t.getAttribute('data-dxopen'); dyTop = true; renderDiary(); }
+    if (t.hasAttribute('data-dxopen')) {
+      dv.dx = t.getAttribute('data-dxopen'); dyTop = true; renderDiary();
+      var mm = dv.meas[dv.dx];   /* 이은 측정기가 있으면 측정값을 받아 둠(10분 지나면 다시) */
+      if (dv.dx !== 'farm' && d6Nodes(dv.dx).length && (!mm || Date.now() - mm.at > 600000)) d6LoadMeas(dv.dx).then(function () { if (dv.dx) renderDiary(); });
+    }
     else if (t.hasAttribute('data-xf')) { var s = dv.dxSel[dv.dx] = dv.dxSel[dv.dx] || [], f = t.getAttribute('data-xf'), at = s.indexOf(f); if (at >= 0) s.splice(at, 1); else s.push(f); renderDiary(); }
     else if (t.hasAttribute('data-xc')) dxCauseModal(dv.dx, t.getAttribute('data-xc'));
     else if (t.hasAttribute('data-xa')) dxAddTodo(dv.dx, t.getAttribute('data-xa'));
     else if (t.hasAttribute('data-dfk')) dyFarmCheck(t.getAttribute('data-dfk'));
   });
+
+  /* ── 연결과 기준(6단계, 12-01): 설정 > 농장 항목. 설계 3장, 16.1 5 ──
+   * 1 연결이 필요한 설비(나중에 잇기: 통합 제어인데 출력에 안 이어짐) 2 출력(릴레이) → 재배사·설비 3 측정기 → 재배사·자리
+   * 4 판정 기준(재배법 설정값) 5 단계별 환기 표·순환 방식 6 재배사별 설비 차이. 작업 복사본(dv.sf)을 고치고 저장(모델-뷰-더티).
+   * 연결은 농장 파일 farm.bind = { relay: { <번호>: { fac, eq } }, node: { <측정기 MAC>: { fac, pos } } }(측정기 MAC은 측정기 것 — 콘 MAC 아님) */
+  var D6_EQ = ['fan', 'vent', 'circ', 'door', 'open', 'hrv', 'boiler', 'humid', 'ac'];
+  var D6_EQ_NAME = { fan: 'D2_FAN', vent: 'D2_VENT', circ: 'D2_CIRC', door: 'D2_DOOR', open: 'D2_OPEN', hrv: 'D2_HRV', boiler: 'DY_BOILER', humid: 'D2_HUMID', ac: 'D2_AC' };
+  function d6Has(e, k) { return k === 'boiler' ? e.boiler.type !== 'none' : k === 'door' ? true : k === 'open' ? true : !!(e[k] && e[k].has !== false && (k !== 'hrv' || e[k].has)); }
+  /* 통합 제어로 정했는데 출력이 안 이어진 설비 — [{ fac, eq }] */
+  function dmUnbound(farm) {
+    var out = [], rel = (farm.bind && farm.bind.relay) || {};
+    dmGrowFacs(farm).forEach(function (f) {
+      var e = dmEquip(farm, f.id);
+      ['fan', 'vent', 'circ', 'door', 'open', 'hrv', 'boiler'].forEach(function (k) {
+        if (!e[k] || e[k].mode !== 'int' || !d6Has(e, k)) return;
+        if (k === 'open' && farm.bld.openEnd === 'none') return;
+        if (k === 'hrv' && farm.bld.insul !== 'passive') return;
+        if ((k === 'fan' || k === 'vent') && farm.bld.insul === 'passive') return;
+        var ok = Object.keys(rel).some(function (i) { return rel[i].fac === f.id && rel[i].eq === k; });
+        if (!ok) out.push({ fac: f.id, eq: k });
+      });
+    });
+    return out;
+  }
+  function d6Name(u) { return dyFacName(dl.farm, u.fac) + ' · ' + Wt(D6_EQ_NAME[u.eq]); }
+  /* 오늘 화면 맨 위 알림(나중에 잇기) */
+  function dyBindNotice() {
+    var u = dmUnbound(dl.farm); if (!u.length) return '';
+    return '<div class="dyrow tap d6note" data-dset="1"><div class="grow"><div>' + esc(fmt(Wt('D6_NEED_FMT'), u.length)) + '</div><div class="sub">' +
+      esc(u.slice(0, 3).map(d6Name).join(', ') + (u.length > 3 ? ' …' : '')) + '</div></div><span class="chev">&rsaquo;</span></div>';
+  }
+  function d6Sel(attr, opts, cur) {
+    return '<select ' + attr + '>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+  }
+  function dySetHtml() {
+    var f = dv.sf, b = f.bind = f.bind || { relay: {}, node: {} }, grows = dmGrowFacs(f), dirty = JSON.stringify(f) !== JSON.stringify(dl.farm);
+    var facOpts = [['', Wt('D6_NONE')]].concat(grows.map(function (g) { return [g.id, g.name]; }));
+    var h = '<div class="shead"><button class="xbtn" data-dhome="1" aria-label="back">&lsaquo;</button><h3>' + esc(Wt('D6_TITLE')) + '</h3>' +
+      '<button class="xbtn" data-act="close" aria-label="close">&#x2715;</button></div>';
+    var u = dmUnbound(f);
+    if (u.length) h += '<div class="dygroup red">' + esc(fmt(Wt('D6_NEED_FMT'), u.length)) + '</div><div class="help" style="padding-top:8px">' + esc(u.map(d6Name).join(', ')) + '</div>' +
+      '<div class="help">' + esc(Wt('D6_NEED_WHY')) + '</div>';
+    /* 출력(릴레이) */
+    var rel = (last && last.relays) || [];
+    h += '<div class="dygroup">' + esc(Wt('D6_RELAYS')) + '</div>';
+    h += rel.length ? rel.map(function (r) {
+      var cur = b.relay[r.idx] || {}, e = cur.fac ? dmEquip(f, cur.fac) : f.equip.base;
+      var eqOpts = [['', Wt('D6_NONE')]].concat(D6_EQ.filter(function (k) { return d6Has(e, k) && k !== 'humid' && k !== 'ac'; }).map(function (k) { return [k, Wt(D6_EQ_NAME[k])]; }))
+        .concat([['humid', Wt('D2_HUMID')], ['cool', Wt('D6_COOL')], ['heat', Wt('D6_HEAT')]]);
+      return '<div class="field"><label>' + esc(relayName(r)) + '</label>' + d6Sel('data-d6rf="' + r.idx + '"', facOpts, cur.fac || '') + ' ' +
+        (cur.fac ? d6Sel('data-d6re="' + r.idx + '"', eqOpts, cur.eq || '') : '') + '</div>';
+    }).join('') : '<div class="help" style="padding-top:8px">' + esc(Wt('D6_NO_RELAY')) + '</div>';
+    /* 측정기 */
+    var nodes = ((last && last.nodes) || []).filter(function (n) { return n.kind === 'sens'; });
+    h += '<div class="dygroup">' + esc(Wt('D6_METERS')) + '</div>';
+    h += nodes.length ? nodes.map(function (n) {
+      var cur = b.node[n.mac] || {};
+      return '<div class="field"><label>' + esc(nodeName(n)) + '</label>' + d6Sel('data-d6nf="' + esc(n.mac) + '"', facOpts, cur.fac || '') + ' ' +
+        (cur.fac ? d6Sel('data-d6np="' + esc(n.mac) + '"', [['front', Wt('D6_POS_F')], ['mid', Wt('D6_POS_M')], ['back', Wt('D6_POS_B')]], cur.pos || 'mid') : '') + '</div>';
+    }).join('') : '<div class="help" style="padding-top:8px">' + esc(Wt('D6_NO_METER')) + '</div>';
+    /* 판정 기준(작물마다, 농장 기본) */
+    f.crops.forEach(function (k) {
+      var jd = dmMethod(f, k, null, null, 'judge').v;
+      h += '<div class="dygroup">' + esc(fmt(Wt('D6_JUDGE'), dyCropName(k))) + '</div>' + [['tMargin', 'D6_TMARGIN', 0.5, '°C'], ['rhMargin', 'D6_RHMARGIN', 1, '%'], ['boilerOff', 'D6_BOILEROFF', 1, '°C'], ['activeCool', 'D6_ACTIVECOOL', 1, '°C']].map(function (q) {
+        return wzF(Wt(q[1]), '<span class="seg wzseg"><button class="small" data-d6j="' + k + '|' + q[0] + '|' + (-q[2]) + '">&minus;</button><b class="wzv">' + jd[q[0]] + q[3] + '</b><button class="small" data-d6j="' + k + '|' + q[0] + '|' + q[2] + '">+</button></span>');
+      }).join('');
+    });
+    /* 단계별 환기 표(작물마다) */
+    var means = f.bld.insul === 'passive' ? ['hrv', 'circ', 'door'] : ['fan', 'circ', 'vent', 'door'];
+    f.crops.forEach(function (k) {
+      var vt = dmMethod(f, k, null, null, 'vent').v, ct = dmMethod(f, k, null, null, 'circType').v;
+      h += '<div class="dygroup">' + esc(fmt(Wt('D6_VENT'), dyCropName(k))) + '</div>' +
+        wzF(Wt('D2_CIRC_TYPE'), '<span class="seg wzseg">' + ['base', 'dry'].map(function (v, i) { return '<button class="small' + (ct === v ? ' on' : '') + '" data-d6c="' + k + '|' + v + '">' + esc(Wt('D2_CIRC_TYPE_L').split('\n')[i]) + '</button>'; }).join('') + '</span>') +
+        DM_VENT_STAGES.map(function (st) {
+          var row = (ct === 'dry' ? Object.assign({}, vt[st], { circ: DM_CIRC_DRY[st] }) : vt[st]);
+          return '<div class="d6vrow"><span>' + esc(Wt('D6_VS_' + st)) + '</span><span class="d6vchips">' + means.map(function (m) {
+            var v = String(row[m] || 'off'); if (v.indexOf('|') >= 0) v = (f.equip.base[m === 'fan' ? 'fan' : m] || {}).mode === 'int' ? 'auto' : v.split('|')[1];
+            return '<button class="small' + (v === 'off' || v === 'closed' ? '' : ' on') + '" data-d6v="' + k + '|' + st + '|' + m + '|' + v + '">' + esc(Wt(D6_EQ_NAME[m]).split('(')[0] + ' ' + Wt('D6_ST_' + v)) + '</button>';
+          }).join('') + '</span></div>';
+        }).join('');
+    });
+    /* 재배사별 설비 차이 */
+    h += '<div class="dygroup">' + esc(Wt('D6_BYFAC')) + '</div><div class="help" style="padding-top:8px">' + esc(Wt('D6_BYFAC_WHY')) + '</div>';
+    grows.forEach(function (g) {
+      var e = dmEquip(f, g.id), diff = f.equip.byFac[g.id] && Object.keys(f.equip.byFac[g.id]).length;
+      h += wzF(g.name + (diff ? ' · ' + Wt('D6_DIFF') : ''), '<span class="seg wzseg">' + ['humid', 'fan', 'circ'].map(function (k) {
+        var on = !!(e[k] && e[k].has !== false && (k !== 'humid' || e[k].has));
+        return '<button class="small' + (on ? ' on' : '') + '" data-d6f="' + g.id + '|' + k + '">' + esc(Wt(D6_EQ_NAME[k]).split('(')[0]) + '</button>';
+      }).join('') + '</span>');
+    });
+    return h + '<div class="sfoot"><button data-dhome="1">' + esc(Wt('DY_CANCEL')) + '</button><button class="primary" data-d6save="1"' + (dirty ? '' : ' disabled') + '>' + esc(Wt('D2_SAVE')) + '</button></div>';
+  }
+  function d6Cycle(cur, m) { var a = m === 'vent' || m === 'door' ? ['open', 'closed'] : ['on', 'off']; if (m === 'circ') a.push('water'); a.push('auto'); var i = a.indexOf(cur); return a[(i + 1) % a.length]; }
+  $('sheet').addEventListener('click', function (ev) {
+    if (sheetRender !== renderDiary || wz) return;
+    var t = ev.target.closest('[data-dset],[data-d6j],[data-d6c],[data-d6v],[data-d6f],[data-d6save]');
+    if (!t) return;
+    if (t.hasAttribute('data-dset')) { dv.set = true; dv.sf = dmClone(dl.farm); dyTop = true; renderDiary(); return; }
+    var f = dv.sf;
+    if (t.hasAttribute('data-d6j')) {
+      var a = t.getAttribute('data-d6j').split('|'), v = dmMethod(f, a[0], null, null, 'judge.' + a[1]).v;
+      dmSetMethod(f, a[0], null, null, 'farm', 'judge.' + a[1], Math.max(0, Math.round((v + +a[2]) * 10) / 10));
+    } else if (t.hasAttribute('data-d6c')) { var c = t.getAttribute('data-d6c').split('|'); dmSetMethod(f, c[0], null, null, 'farm', 'circType', c[1]); }
+    else if (t.hasAttribute('data-d6v')) {
+      var q = t.getAttribute('data-d6v').split('|'), cur = dmClone(dmMethod(f, q[0], null, null, 'vent').v);
+      cur[q[1]] = Object.assign({}, cur[q[1]]); cur[q[1]][q[2]] = d6Cycle(q[3], q[2]);
+      dmSetMethod(f, q[0], null, null, 'farm', 'vent', cur);
+    } else if (t.hasAttribute('data-d6f')) {   /* 재배사별 설비: 기본과 다르면 byFac에, 같아지면 지움 */
+      var p = t.getAttribute('data-d6f').split('|'), e = dmEquip(f, p[0]), k = p[1], has = !!(e[k] && e[k].has !== false && (k !== 'humid' || e[k].has));
+      var bf = f.equip.byFac[p[0]] = f.equip.byFac[p[0]] || {}, base = f.equip.base[k] || {}, nv = !has;
+      if ((base.has !== false && (k !== 'humid' || base.has)) === nv) delete bf[k]; else bf[k] = Object.assign({}, bf[k], { has: nv });
+      if (!Object.keys(bf).length) delete f.equip.byFac[p[0]];
+    } else if (t.hasAttribute('data-d6save')) {
+      busyStart('D2_SAVING');
+      dySave('farm', f).then(function () { busyEnd(); dl.farm = dmClone(f); toast(Wt('SAVED')); renderDiary(); renderDiaryCard(); }).catch(function () { busyEnd(); });
+      return;
+    }
+    renderDiary();
+  });
+  $('sheet').addEventListener('change', function (ev) {
+    if (sheetRender !== renderDiary || wz || !dv.set) return;
+    var t = ev.target, b = dv.sf.bind = dv.sf.bind || { relay: {}, node: {} };
+    if (t.hasAttribute('data-d6rf')) { var i = t.getAttribute('data-d6rf'); if (t.value) b.relay[i] = { fac: t.value, eq: (b.relay[i] || {}).eq || '' }; else delete b.relay[i]; }
+    else if (t.hasAttribute('data-d6re')) { var j = t.getAttribute('data-d6re'); if (b.relay[j]) b.relay[j].eq = t.value; }
+    else if (t.hasAttribute('data-d6nf')) { var m = t.getAttribute('data-d6nf'); if (t.value) b.node[m] = { fac: t.value, pos: (b.node[m] || {}).pos || 'mid' }; else delete b.node[m]; }
+    else if (t.hasAttribute('data-d6np')) { var n = t.getAttribute('data-d6np'); if (b.node[n]) b.node[n].pos = t.value; }
+    else return;
+    renderDiary();
+  });
+
+  /* ── 측정값 읽기(6단계, 12-01): 재배사에 이은 측정기의 콘 통계(7일 창 60칸, 기기별) → 판정 자료 ──
+   * /api/stats?scale=4(1주)&mode=1(기기별)&dev=<번호>&cat=0(온습도)·1(가스). 칸 시각 = 창 끝 − 7일 + (i + 0.5) × 칸 폭.
+   * 칸 종류: chan 1 온도(sub 1이면 배지), 2 습도, 3 CO2, 4 암모니아(Common esp_now_link.h sensor_channel_type_t).
+   * 진단을 열 때 한 번 받아 둠(dv.meas[재배사]). 원격이면 요청마다 서버를 거쳐 느리므로 진행 표시. */
+  var D6_SCALE_WEEK = 4, D6_WEEK_S = 604800;
+  function d6Nodes(fac) { var b = (dl.farm.bind && dl.farm.bind.node) || {}; return Object.keys(b).filter(function (m) { return b[m].fac === fac; }); }
+  function d6Get(cat, dev) { return api('api/stats?scale=' + D6_SCALE_WEEK + '&offset=0&cat=' + cat + '&mode=1&kind=0&dev=' + dev); }
+  function d6LoadMeas(fac) {
+    var macs = d6Nodes(fac); if (!macs.length) return Promise.resolve(null);
+    var nodes = (last && last.nodes) || [], out = { temp: [], media: [], rh: [], co2: [], nh3: [], at: Date.now() };
+    busyStart('D6_MEAS_LOADING');
+    return d6Get(0, 0).then(function (first) {   /* 기기 목록(별명 또는 MAC 끝 6자리)에서 번호를 찾음 */
+      var devs = (first && first.devs) || [];
+      var idx = macs.map(function (m) {
+        var n = nodes.filter(function (x) { return x.mac === m; })[0], hex = m.replace(/[^0-9A-Fa-f]/g, '').slice(-6).toUpperCase(), al = n ? (n.alias || n.name || '') : '';
+        for (var i = 0; i < devs.length; i++) if (devs[i].al === al || devs[i].al === hex || devs[i].al_en === al) return i;
+        return -1;
+      }).filter(function (i) { return i >= 0; });
+      return idx.reduce(function (p, d) {
+        return p.then(function () { return Promise.all([d6Get(0, d), d6Get(1, d)]); }).then(function (rs) { rs.forEach(function (r) { d6Take(r, out); }); });
+      }, Promise.resolve());
+    }).then(function () { busyEnd(); dv.meas[fac] = out; return out; })
+      .catch(function (e) { busyEnd(); dv.meas[fac] = { fail: true, at: Date.now() }; if (!(e && e.handled)) toast(Wt('D6_MEAS_FAIL')); return null; });
+  }
+  function d6Take(r, out) {   /* 응답 하나의 칸들 → 시각·값 점 */
+    if (!r || !r.slots || !r.end) return;
+    var w = D6_WEEK_S / 60, t0 = r.end - D6_WEEK_S;
+    r.slots.forEach(function (s) {
+      var key = s.chan === 1 ? (s.sub ? 'media' : 'temp') : s.chan === 2 ? 'rh' : s.chan === 3 ? 'co2' : s.chan === 4 ? 'nh3' : null;
+      if (!key || s.avg) return;   /* 평균선은 빼고 기기 칸만 */
+      (s.v || []).forEach(function (v, i) { if (v != null) out[key].push({ t: (t0 + (i + 0.5) * w) * 1000, v: v }); });
+    });
+  }
+  function d6DayOf(ms) { var d = new Date(ms); return dStr(d); }
+  /* 측정 자료 이름 → 그 기간의 값 배열 또는 { none } */
+  function d6MeasSeries(c, name, per) {
+    var m = dv.meas[c.fac];
+    if (!d6Nodes(c.fac).length) return { none: 'D5_NO_METER' };
+    if (!m) return { none: 'D6_MEAS_WAIT' };
+    if (m.fail) return { none: 'D6_MEAS_FAIL' };
+    var r = dxRange(c, per), inR = function (p) { var d = d6DayOf(p.t); return d >= r[0] && d <= r[1]; };
+    var pts = function (k) { return m[k].filter(inR).map(function (p) { return p.v; }); };
+    if (name === '배지 온도') return pts('media');
+    if (name === '실내 온도') return pts('temp');
+    if (name === '습도') return pts('rh');
+    if (name === 'CO2') return pts('co2');
+    if (name === '암모니아') return pts('nh3');
+    if (name === '습도 변동 폭') {   /* 날마다 최고 − 최저 */
+      var byDay = {}; m.rh.filter(inR).forEach(function (p) { var d = d6DayOf(p.t); (byDay[d] = byDay[d] || []).push(p.v); });
+      return Object.keys(byDay).map(function (d) { var a = byDay[d]; return Math.max.apply(null, a) - Math.min.apply(null, a); });
+    }
+    if (name === '실내 온도 이탈 폭') {   /* 목표 범위 밖으로 벗어난 크기(안이면 0) */
+      var tg = dmTarget(dl.farm, c, (dyNow(c).cur || { k: 'load' }).k).air; if (!tg) return { none: 'D5_NO_STD' };
+      return m.temp.filter(inR).map(function (p) { return p.v < tg[0] ? tg[0] - p.v : p.v > tg[1] ? p.v - tg[1] : 0; });
+    }
+    return { none: 'D6_MEAS_NOCALC' };   /* CO2 감쇠, 단 차이, 출력 기록 등 — 계산 준비 중 */
+  }
 
   /* ── 마법사 ── */
   var WZ_LAST = 5;
