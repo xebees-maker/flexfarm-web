@@ -3185,6 +3185,8 @@
     }).catch(function (e) {
       if (e && e.handled) return;
       dl.err = /503/.test(e && e.message) ? 'DY_SD' : 'DY_LOAD_FAIL';
+      dl.errWhy = String((e && (e.message || e)) || '');   /* 12-07 — 실패 까닭을 화면에 함께(현장에서만 나는 실패를 찾으려고) */
+      try { console.error('diary load', e); } catch (x) {}
     }).then(function () {
       dl.loading = false;
       renderDiaryCard();
@@ -3234,7 +3236,7 @@
   }
   function renderDiary() {
     var h;
-    if (dl.err) h = dyHead(Wt('DY_TITLE')) + '<div class="empty" style="padding:14px">' + esc(Wt(dl.err)) + '</div>';
+    if (dl.err) h = dyHead(Wt('DY_TITLE')) + '<div class="empty" style="padding:14px">' + esc(Wt(dl.err)) + (dl.errWhy ? '<div class="sub">' + esc(dl.errWhy) + '</div>' : '') + '</div>';
     else if (!dl.loaded) h = dyHead(Wt('DY_TITLE')) + '<div class="empty" style="padding:14px">' + esc(Wt('LOADING')) + '</div>';
     else if (wz) h = wzHtml();
     else if (!dmGrowFacs(dl.farm).length) h = dyHead(Wt('DY_TITLE')) + '<div class="help" style="padding-top:14px">' + esc(Wt('D2_SETUP_CARD')) + '</div>' +
