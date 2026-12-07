@@ -750,11 +750,20 @@
   }
 
   /* 공통 요청 — 401이면 로그인, 409(local)면 넘겨받음 화면, 503(restoring)이면 복원 중 화면 */
+  function xfetchBusy(path, opts, left) {   /* 12-07 — 원격 터널 줄이 차면 콘이 503 {"error":"busy"}로 바로 답함 → 0.8초, 1.6초, 2.4초 뒤 다시 */
+    return xfetch(path, opts).then(function (r) {
+      if (!REMOTE || r.status !== 503 || r.headers.get('X-Cntl-Restoring') || !left) return r;
+      return r.text().then(function (s) {
+        if (!/"busy"/.test(s)) return { status: r.status, ok: false, headers: r.headers, text: function () { return Promise.resolve(s); }, json: function () { return Promise.resolve(JSON.parse(s)); } };
+        return new Promise(function (res) { setTimeout(res, 800 * (4 - left)); }).then(function () { return xfetchBusy(path, opts, left - 1); });
+      });
+    });
+  }
   function api(path, opts) {
     opts = opts || {};
     opts.cache = 'no-store';
     opts.credentials = 'same-origin';
-    return xfetch(path, opts).then(function (r) {
+    return xfetchBusy(path, opts, 3).then(function (r) {
       if (r.status === 401) { show('login'); throw { handled: true }; }
       if (r.status === 403 && REMOTE) { toast(Wt('RM_READONLY')); throw { handled: true }; }
       if (r.status === 409) { show('local'); throw { handled: true }; }
@@ -3002,11 +3011,17 @@
     return err;
   }
   /* 읽기 — get(name) → Promise(JSON|null). 진행 중인 작기만 읽음. 바꾼 것(v:1)이 있으면 changed에 이름 */
-  function dmLoad(get) {
+  /* serial = 하나씩 차례로(원격 터널은 줄이 짧음 — 12-07: 한꺼번에 물으면 콘이 버렸음) */
+  function dmEach(list, fn, serial) {
+    if (!serial) return Promise.all(list.map(fn));
+    var out = [];
+    return list.reduce(function (p, x, i) { return p.then(function () { return fn(x); }).then(function (r) { out[i] = r; }); }, Promise.resolve()).then(function () { return out; });
+  }
+  function dmLoad(get, serial) {
     return get('farm').then(function (raw) {
       var farm = dmMigrateFarm(raw), changed = raw && raw.v !== DM_V ? ['farm'] : [];
       var act = farm.cycles.filter(function (c) { return c.active; });
-      return Promise.all(act.map(function (c) { return get(c.id); })).then(function (list) {
+      return dmEach(act, function (c) { return get(c.id); }, serial).then(function (list) {
         var cyc = {};
         list.forEach(function (c) {
           if (!c) return;
@@ -3019,11 +3034,11 @@
     });
   }
   /* 저장 — 작기 파일들은 동시에, 농장 파일은 그 뒤(농장 목록이 없는 작기를 가리키지 않게). prog(끝난 수, 전체)는 진행 표시용(12-01) */
-  function dmSave(save, farm, cycs, prog) {
+  function dmSave(save, farm, cycs, prog, serial) {
     var list = cycs || [], total = list.length + (farm ? 1 : 0), done = 0;
     var step = function (r) { done++; if (prog) prog(done, total); return r; };
     if (prog) prog(0, total);
-    return Promise.all(list.map(function (c) { return save(c.id, c).then(step); }))
+    return dmEach(list, function (c) { return save(c.id, c).then(step); }, serial)
       .then(function () { return farm ? save('farm', farm).then(step) : null; });
   }
 
@@ -3160,6 +3175,7 @@
    * 마법사: 처음 설치(new) = 농장 → 시설 → 설비 → 작물 → 작기 시작 / 다시 열기(edit) = 같은 화면 + 마지막이 저장(영향 목록, 줄인 재배사 처리).
    * 마법사는 작업 복사본(wz.f)을 고치고 마지막에 한 번 저장(모델-뷰-더티: 원본은 저장 전까지 그대로). */
   function dyGet(name) { return api('api/diary?f=' + name); }
+  function dmSave_(save, farm, cycs, prog) { return dmSave(save, farm, cycs, prog, REMOTE); }   /* 원격이면 하나씩(12-07) */
   function dySave(name, obj) {
     return api('api/diary?f=' + name, { method: 'POST', body: JSON.stringify(obj), headers: { 'Content-Type': 'application/json' } })
       .catch(function (e) { if (!(e && e.handled)) toast(Wt('DY_SAVE_FAIL')); throw e; });
@@ -3177,10 +3193,10 @@
   function dyLoad() {
     if (dl.loading) return Promise.resolve();
     dl.loading = true;
-    return dmLoad(dyGet).then(function (r) {
+    return dmLoad(dyGet, REMOTE).then(function (r) {   /* 원격이면 하나씩(12-07) */
       dl.farm = r.farm; dl.cyc = r.cyc; dl.loaded = true; dl.err = ''; dl.day = dToday();
       if (r.changed.length) {   /* 1단계 파일을 바꿨으면 새 구조로 저장해 둠 */
-        dmSave(dySave, r.changed.indexOf('farm') >= 0 ? r.farm : null, r.changed.filter(function (k) { return k !== 'farm'; }).map(function (k) { return r.cyc[k]; })).catch(function () {});
+        dmSave_(dySave, r.changed.indexOf('farm') >= 0 ? r.farm : null, r.changed.filter(function (k) { return k !== 'farm'; }).map(function (k) { return r.cyc[k]; })).catch(function () {});
       }
     }).catch(function (e) {
       if (e && e.handled) return;
@@ -3303,7 +3319,7 @@
   function dySaveCyc(c, farm, extra) {
     busyStart('D2_SAVING');
     var list = [c].concat(extra || []);
-    return dmSave(dySave, farm || null, list, function (d, n) { busySet(n ? d / n : null); }).then(function () {
+    return dmSave_(dySave, farm || null, list, function (d, n) { busySet(n ? d / n : null); }).then(function () {
       busyEnd();
       list.forEach(function (x) { if (x.end) delete dl.cyc[x.id]; else dl.cyc[x.id] = x; });
       if (farm) dl.farm = farm;
@@ -3849,7 +3865,7 @@
         return -1;
       }).filter(function (i) { return i >= 0; });
       return idx.reduce(function (p, d) {
-        return p.then(function () { return Promise.all([d6Get(0, d), d6Get(1, d)]); }).then(function (rs) { rs.forEach(function (r) { d6Take(r, out); }); });
+        return p.then(function () { return d6Get(0, d); }).then(function (r0) { d6Take(r0, out); return d6Get(1, d); }).then(function (r1) { d6Take(r1, out); });   /* 하나씩(원격 터널 줄) */
       }, Promise.resolve());
     }).then(function () { busyEnd(); dv.meas[fac] = out; return out; })
       .catch(function (e) { busyEnd(); dv.meas[fac] = { fail: true, at: Date.now() }; if (!(e && e.handled)) toast(Wt('D6_MEAS_FAIL')); return null; });
@@ -4137,7 +4153,7 @@
     var bad = dmCheck(f); if (bad.length) { toast(Wt('DY_SAVE_FAIL') + ' (' + bad[0] + ')'); return; }
     /* 누른 즉시 진행 표시(12-01 개발자: 저장이 오래 걸리는데 아무 표시가 없었음 — 원격이면 요청마다 서버를 거침). 가림막이 단추를 막아 두 번 저장 안 됨 */
     busyStart('D2_SAVING');
-    dmSave(dySave, f, cycs, function (d, n) { busySet(n ? d / n : null); }).then(function () {
+    dmSave_(dySave, f, cycs, function (d, n) { busySet(n ? d / n : null); }).then(function () {
       busyEnd();
       dl.farm = f;
       cycs.forEach(function (c) { if (c.end) delete dl.cyc[c.id]; else dl.cyc[c.id] = c; });
