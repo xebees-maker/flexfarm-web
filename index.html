@@ -891,6 +891,12 @@
 
   /* 촬영 주기 — 콘 format_capture_interval과 같게(값 목록 = ui_main.c s_capture_interval_values, 문구 = STR_OPT_CAPTURE_INTERVAL_LIST) */
   var CAPTURE_VALUES = [0, 30, 3600, 10800, 28800, 43200];   /* 2026-11-23 — 콘 s_capture_interval_values(10-19)와 같게. 예전 10-09 목록이 남아 있었음 */
+  var MEASURE_VALUES = [15, 60, 600];   /* 12-17 — 콘 s_sens_measure_interval_values와 같게 */
+  function measureText(sec) {
+    var i = MEASURE_VALUES.indexOf(sec);
+    if (i < 0) return sec + 's';
+    return S('STR_OPT_SENS_MEASURE_INTERVAL_LIST').split('\n')[i] || (sec + 's');
+  }
   function captureText(sec) {
     var i = CAPTURE_VALUES.indexOf(sec);
     if (i < 0) return sec + 's';
@@ -909,7 +915,7 @@
     var list = nodes.filter(function (n) { return n.kind === 'sens' && n.status !== 'waiting'; });
     if (!list.length) { $('sens').innerHTML = '<div class="empty">' + esc(S('STR_PANEL_NO_SENSOR')) + '</div>'; return; }
     $('sens').innerHTML = list.map(function (n) {
-      var head = nodeName(n) + ' / ' + S('STR_LABEL_MEASURE_TINY') + ' ' + n.interval_s + 's';
+      var head = nodeName(n) + ' / ' + S('STR_LABEL_MEASURE_TINY') + ' ' + measureText(n.interval_s);   /* 12-17 — 드롭다운 문구 */
       if (n.battery !== undefined) head += ' / ' + battText(n);
       var v = sensorValues(n);
       return '<div class="row tap" data-dev="' + esc(n.mac) + '">' + signalHtml(n) + '<div class="grow"><div>' + esc(head) + '</div>' +
