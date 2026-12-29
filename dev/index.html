@@ -475,7 +475,10 @@
     D2_ENV: ['재배 환경: 재배사', 'Growing environment: house'], D2_CROPS: ['키우는 작물', 'Crops'], D2_CROP_mushroom: ['양송이', 'Button mushroom'],
     D2_CROP_sinryeong: ['신령버섯', 'Almond mushroom'], D2_CROP_OTHER: ['다른 작물(준비 중)', 'Other crops (coming)'], D2_MULTI: ['여럿 고를 수 있습니다', 'You can choose more than one'], D2_SAVING: ['저장 중', 'Saving'],
     D5_FARM: ['농장', 'Farm'],
-    D6_TITLE: ['연결과 기준', 'Links & limits'], D6_MEAS_LOADING: ['측정값 받는 중', 'Loading measurements'], D6_MEAS_FAIL: ['측정값을 받지 못했습니다', 'Could not load measurements'],
+    D6_TITLE: ['연결과 기준', 'Links & limits'], D6_RESET: ['처음부터 다시 하기', 'Start over'],
+    D6_RESET_WHY: ['농장 설정과 모든 작기 기록을 비우고 처음 시작 화면으로 돌아갑니다. 비운 자료는 콘 SD에 따로 보관됩니다', 'Clears the farm setup and all cycle records and returns to the first-run screen. The cleared data is kept aside on the CNTL SD card'],
+    D6_RESET_Q: ['정말 처음부터 다시 할까요? 농장 설정과 작기 기록이 모두 비워집니다', 'Start over? The farm setup and all cycle records will be cleared'],
+    D6_MEAS_LOADING: ['측정값 받는 중', 'Loading measurements'], D6_MEAS_FAIL: ['측정값을 받지 못했습니다', 'Could not load measurements'],
     D6_MEAS_WAIT: ['측정값 받기 전', 'measurements not loaded'], D6_MEAS_NOCALC: ['계산 준비 중', 'not computed yet'], D6_NEED_FMT: ['연결이 필요한 설비 %d', '%d equipment need linking'],
     D6_NEED_WHY: ['통합 제어로 정한 설비입니다. 플렉스팜의 출력(릴레이)에 이으면 진단의 자동 제한이 바로 실행됩니다', 'Set as integrated. Link them to outputs (relays) so remedies can run them'],
     D6_RELAYS: ['출력(릴레이) → 재배사·설비', 'Outputs (relays) → house & equipment'], D6_NO_RELAY: ['출력이 없습니다', 'No outputs'],
@@ -3988,14 +3991,28 @@
         return '<button class="small' + (on ? ' on' : '') + '" data-d6f="' + g.id + '|' + k + '">' + esc(Wt(D6_EQ_NAME[k]).split('(')[0]) + '</button>';
       }).join('') + '</span>');
     });
+    /* 12-29(사용자 12-21 할 일) — 처음부터 다시 하기. 콘은 지우지 않고 diary_old_<시각>으로 옮겨 둠 */
+    h += '<div class="dygroup">' + esc(Wt('D6_RESET')) + '</div><div class="help" style="padding-top:8px">' + esc(Wt('D6_RESET_WHY')) + '</div>' +
+       '<div class="field"><label></label><button class="danger" data-d6reset="1">' + esc(Wt('D6_RESET')) + '</button></div>';
     return h + '<div class="sfoot"><button data-dhome="1">' + esc(Wt('DY_CANCEL')) + '</button><button class="primary" data-d6save="1"' + (dirty ? '' : ' disabled') + '>' + esc(Wt('D2_SAVE')) + '</button></div>';
   }
   function d6Cycle(cur, m) { var a = m === 'vent' || m === 'door' ? ['open', 'closed'] : ['on', 'off']; if (m === 'circ') a.push('water'); a.push('auto'); var i = a.indexOf(cur); return a[(i + 1) % a.length]; }
   $('sheet').addEventListener('click', function (ev) {
     if (sheetRender !== renderDiary || wz) return;
-    var t = ev.target.closest('[data-dset],[data-d6j],[data-d6c],[data-d6v],[data-d6f],[data-d6save]');
+    var t = ev.target.closest('[data-dset],[data-d6j],[data-d6c],[data-d6v],[data-d6f],[data-d6save],[data-d6reset]');
     if (!t) return;
     if (t.hasAttribute('data-dset')) { dv.set = true; dv.sf = dmClone(dl.farm); dyTop = true; renderDiary(); return; }
+    if (t.hasAttribute('data-d6reset')) {   /* 12-29 — 처음부터 다시 하기 */
+      if (!confirm(Wt('D6_RESET_Q'))) return;
+      busyStart('D2_SAVING');
+      post('api/diary/reset').then(function () {
+        busyEnd();
+        dl = { farm: null, cyc: {}, loaded: false, loading: false, err: '', day: '' };
+        dv.set = false; dv.sf = null; dv.fac = null; dv.dx = null; wz = null; dyTop = true;
+        renderDiary(); renderDiaryCard(); dyLoad();
+      }).catch(function () { busyEnd(); toast('Error'); });
+      return;
+    }
     var f = dv.sf;
     if (t.hasAttribute('data-d6j')) {
       var a = t.getAttribute('data-d6j').split('|'), v = dmMethod(f, a[0], null, null, 'judge.' + a[1]).v;
