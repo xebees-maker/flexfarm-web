@@ -3927,9 +3927,10 @@
         esc(fmt(Wt('D7_BIND_NEED'), ub.map(function (u) { return Wt(D6_EQ_NAME[u.eq]); }).join(', '))) + '</div><div class="sub">' + esc(Wt('D8_ROOT_farm')) + '</div></div><span class="chev">&rsaquo;</span></div>';
       if (c && !rows.length && !ub.length) h += '<div class="help" style="padding-top:8px">' + esc(Wt('D3_NONE_TODAY')) + '</div>';
     });
-    var ft = (dl.farm.tasks || []).filter(function (t) { return !t.done; });
+    /* 농장 할 일(진단이 넣은 일) — 동그라미 = 그 자리에서 했음/풀기(01-02), 이름·› = 영농일지 홈(명시적 이동). 오늘 한 것은 남겨 보임 */
+    var ft = (dl.farm.tasks || []).filter(function (t) { return !t.done || t.done === dToday(); });
     if (ft.length) h += '<div class="dyhead tap" data-droot="diary"><b>' + esc(Wt('D5_FARM')) + '</b><span class="grow"></span><span class="chev">&rsaquo;</span></div>' +
-      ft.map(function (t) { return '<div class="dyrow tap" data-droot="diary"><span class="ck"></span><div class="grow"><div>' + esc(t.name) + '</div><div class="sub">' + esc(dShow(t.d)) + '</div></div></div>'; }).join('');
+      ft.map(function (t) { return '<div class="dyrow tap' + (t.done ? ' done' : '') + '" data-droot="diary"><span class="ck tap" data-dfk="' + t.id + '">' + (t.done ? '&#x2713;' : '') + '</span><div class="grow"><div>' + esc(t.name) + '</div><div class="sub">' + esc(dShow(t.d)) + '</div></div><span class="chev">&rsaquo;</span></div>'; }).join('');
     return h + dyRootLinks('today');
   }
   /* 오늘의 줄(01-02 사용자) — 동그라미 = 그 자리에서 바로 했음/풀기(영농일지와 같음, 맨 위 [적용]으로 저장), 이름·› = 영농일지의 그 일로(명시적 이동) */
@@ -4274,6 +4275,7 @@
   }
   $('sheet').addEventListener('click', function (ev) {
     if (sheetRender !== renderDiary || wz) return;
+    if (ev.target.closest('[data-dfk]')) return;   /* 농장 할 일 동그라미 — 아래 농장 칸 처리기가 맡음(줄의 영농일지 이동과 겹치지 않게) */
     var t = ev.target.closest('[data-dday],[data-dfac],[data-dback],[data-dhome],[data-dgo],[data-droot],[data-dgoto],[data-dtask],[data-dck],[data-dst],[data-dunplan],[data-ddelt],' +
       '[data-dsopen],[data-dview],[data-dcal],[data-dcald],[data-dhere],[data-dherego],[data-daddt],[data-daddhow],[data-daddgo],[data-dsfm],[data-dsfgo],' +
       '[data-dfinish],[data-dapply],[data-dbind],[data-dsec],[data-dsecsave],[data-d6reset]');
