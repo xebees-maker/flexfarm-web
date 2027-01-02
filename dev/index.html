@@ -3506,6 +3506,23 @@
     });
     return out.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
   }
+  /* 오늘 화면의 줄(01-02 사용자 — 체크하면 사라지거나 자리가 바뀜) — 오늘 날인 일, 늦은 일, 오늘 체크(입력)한 일. 체크해도 남고,
+   * 순서는 상태와 날에 따라 바뀌지 않게 단계 순서 → 작기 안의 순서. at = 입력 시각(ISO) → 이 기기의 날 */
+  function dmAtDay(at) { if (!at) return null; var x = new Date(at); if (isNaN(x)) return null; return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
+  function dmToday(c, today) {
+    var sd = dmSched(c, today), si = {}, out = [];
+    c.stages.forEach(function (s, i) { si[s.k] = i; });
+    c.tasks.forEach(function (t, i) {
+      var s = sd[t.id], o;
+      if (t.rep) { if (s.d <= today && today <= s.to) o = { c: c, t: t, d: today, done: dmSt(t, today) !== 'todo', late: 0 }; }
+      else {
+        var st = dmSt(t), rec = st === 'done' ? t.done : st === 'skip' ? t.skip : null, late = st === 'todo' && !t.opt && s.d < today;
+        if (s.d === today || late || (rec && dmAtDay(rec.at) === today)) o = { c: c, t: t, d: s.d, done: st !== 'todo', late: late ? dmDiffDays(today, s.d) : 0 };
+      }
+      if (o) { o.o = (si[t.st] != null ? si[t.st] : 99) * 10000 + i; out.push(o); }
+    });
+    return out.sort(function (a, b) { return a.o - b.o; });
+  }
   /* 단계 날짜(주 작업의 보이는 날) — 진단·환경 목표가 씀. { k: { d, how: act 한 날 | fix 계획 | plan 예정 } } */
   function dmStageDates(c, today) {
     var sd = dmSched(c, today), m = {};
@@ -3927,7 +3944,7 @@
       h += '<div class="dyhead tap" data-dfac="' + f.id + '"><b>' + esc(f.name) + '</b>' + (c ? ' <span class="dytag">' + esc(dyCropName(c.crop)) + '</span>' : '') +
         '<span class="sub grow"> ' + esc(c ? dyNowText(c) : Wt('D7_ST_empty')) + '</span><span class="chev">&rsaquo;</span></div>';
       if (!c) { h += '<div class="dyrow tap" data-dfac="' + f.id + '"><div class="grow"><div>' + esc(Wt('D8_EMPTY_GO')) + '</div></div><span class="chev">&rsaquo;</span></div>'; }
-      var rows = c ? od.filter(function (x) { return x.c === c; }).concat(td.filter(function (x) { return x.c === c; })) : [];
+      var rows = !c ? [] : day === today ? dmToday(c, today) : td.filter(function (x) { return x.c === c; });
       h += rows.map(dyViewRow).join('');
       var ub = un.filter(function (u) { return u.fac === f.id; });
       if (ub.length) h += '<div class="dyrow tap d6note" data-dbind="1"><span class="ck"></span><div class="grow"><div>' +
