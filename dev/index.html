@@ -593,6 +593,7 @@
     D8_TPL_WHY: ['다음 작기부터 쓰는 일정표입니다. 일마다 기준에서 며칠인지, 쓸지 말지를 정합니다', 'The schedule used from the next cycle. Set days from the base task and whether to use each task'],
     D8_TPL_FIRST: ['맨 앞 — 입상 계획일', 'First — the planned loading day'], D8_TPL_DEF: ['기본 %d', 'default %d'],
     D8_APPLY_FIRST_Q: ['영농일지에 적용하지 않은 바꿈이 있습니다. 먼저 적용할까요?', 'The farm diary has changes not applied. Apply them first?'],
+    D8_GO_DIARY_Q: ['영농일지에서 보시겠습니까?', 'Open it in the farm diary?'],
     D8_WZ_START_WHY: ['동마다 지금 상태를 고릅니다. 진행 중이면 지금 단계만 알리면 되고, 그 전의 일은 지나간 일이 됩니다', 'Pick the current state of each house. If in progress, just tell the current stage — earlier tasks become passed'],
     D8_WZ_ST_L: ['입상 예정\n진행 중\n비었음', 'Loading planned\nIn progress\nEmpty'],
     D6_RESET_Q: ['정말 처음부터 다시 할까요? 농장 설정과 작기 기록이 모두 비워집니다', 'Start over? The farm setup and all cycle records will be cleared'],
@@ -1097,7 +1098,7 @@
     if (cleanupSeq !== null && c.seq !== cleanupSeq) {
       var names = ['STR_LABEL_PICTURE', 'STR_LABEL_MEASURE_SHORT'];
       c.deleted.forEach(function (n, a) {
-        if (n > 0) alert(S('STR_TITLE_NOTICE') + '\n\n' + fmt(S('STR_MSG_STORAGE_CLEANUP'), S(names[a]), n));
+        if (n > 0) notice(fmt(S('STR_MSG_STORAGE_CLEANUP'), S(names[a]), n));
       });
     }
     cleanupSeq = c.seq;
@@ -1199,8 +1200,8 @@
     $('sheetBody').querySelectorAll('[data-bkx]').forEach(function (b) { b.onclick = function () { exportBackup(+b.getAttribute('data-bkx')); }; });
     $('sheetBody').querySelectorAll('[data-bkd]').forEach(function (b) {
       b.onclick = function () {
-        if (!confirm(S('STR_MSG_BACKUP_DELETE_CONFIRM'))) return;
-        bkTx('readwrite', function (st) { st.delete(+b.getAttribute('data-bkd')); }).then(bkLoadList).then(renderBackup);
+        askYN(S('STR_MSG_BACKUP_DELETE_CONFIRM')).then(function (ok) { if (!ok) return;
+          bkTx('readwrite', function (st) { st.delete(+b.getAttribute('data-bkd')); }).then(bkLoadList).then(renderBackup); });
       };
     });
   }
@@ -1221,18 +1222,19 @@
     }).catch(function (e) {
       busyEnd();
       if (e && e.handled) return;
-      alert(S('STR_MSG_RESTORE_FAIL').replace('%s', 'backup'));
+      notice(S('STR_MSG_RESTORE_FAIL').replace('%s', 'backup'));
     });
   }
   function restoreFrom(id) {
-    if (!confirm(S('STR_MSG_RESTORE_CONFIRM'))) return;
-    return bkGet(id).then(function (b) {
-      if (!b || !bkCheck(b.data)) { alert(S('STR_MSG_BACKUP_BAD_FILE')); return; }
-      busyStart('LOADING');
-      return xfetch('api/stats/restore', { method: 'POST', body: b.data, credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' } })
-        .then(function (r) { return r.json(); })
-        .then(restorePoll)
-        .catch(function () { busyEnd(); alert(S('STR_MSG_RESTORE_FAIL').replace('%s', 'upload')); });
+    askYN(S('STR_MSG_RESTORE_CONFIRM')).then(function (ok) { if (!ok) return;
+      return bkGet(id).then(function (b) {
+        if (!b || !bkCheck(b.data)) { notice(S('STR_MSG_BACKUP_BAD_FILE')); return; }
+        busyStart('LOADING');
+        return xfetch('api/stats/restore', { method: 'POST', body: b.data, credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' } })
+          .then(function (r) { return r.json(); })
+          .then(restorePoll)
+          .catch(function () { busyEnd(); notice(S('STR_MSG_RESTORE_FAIL').replace('%s', 'upload')); });
+      });
     });
   }
   function restorePoll(s) {
@@ -1241,8 +1243,8 @@
       return;
     }
     busyEnd();
-    if (s.state === 'done') alert(S('STR_MSG_RESTORE_DONE').replace('%u', s.added).replace('%u', s.dup));
-    else alert(S('STR_MSG_RESTORE_FAIL').replace('%s', s.msg || s.state));
+    if (s.state === 'done') notice(S('STR_MSG_RESTORE_DONE').replace('%u', s.added).replace('%u', s.dup));
+    else notice(S('STR_MSG_RESTORE_FAIL').replace('%s', s.msg || s.state));
   }
   function exportBackup(id) {
     bkGet(id).then(function (b) {
@@ -1266,9 +1268,9 @@
     if (!f) return;
     return f.arrayBuffer().then(function (buf) {
       var info = bkCheck(buf);
-      if (!info) { alert(S('STR_MSG_BACKUP_BAD_FILE')); return; }
+      if (!info) { notice(S('STR_MSG_BACKUP_BAD_FILE')); return; }
       return bkSave(buf, info).then(function () { toast(S('STR_MSG_BACKUP_SAVED').replace('%u', info.count)); renderBackup(); });
-    }).catch(function () { alert(S('STR_MSG_BACKUP_BAD_FILE')); });
+    }).catch(function () { notice(S('STR_MSG_BACKUP_BAD_FILE')); });
   }
 
   function setDev(on) {   /* 12-22 — 개발 표시(바탕색·머리줄 "개발") */
@@ -1339,8 +1341,8 @@
       if (!m) return;
       $('modal').classList.add('hidden');
       $('modal').onclick = null;
-      if (m.getAttribute('data-m') !== 're' || !confirm(S('STR_MSG_BRIDGE_REASSIGN_CONFIRM'))) return;
-      post('api/bridge/release?idx=' + i).catch(function () { toast('Error'); });
+      if (m.getAttribute('data-m') !== 're') return;
+      askYN(S('STR_MSG_BRIDGE_REASSIGN_CONFIRM')).then(function (ok) { if (ok) post('api/bridge/release?idx=' + i).catch(function () { toast('Error'); }); });
     };
   }
 
@@ -1493,6 +1495,23 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.add('hidden'); }, alarm ? 4000 : 2500);
   }
+  /* 2027-01-02(사용자 규칙 — 팝업 단추는 [예]/[아니오](질문), [확인]/[취소](제출할 조작), [닫기](문구만·즉시 조작)만) —
+   * 브라우저 confirm()/alert()는 [확인]/[취소]·[확인]이라 쓰지 않고 이 창으로. 여러 개면 차례로 띄움. 팝업을 닫으면 [아니오]와 같음 */
+  var mQ = [], mCur = null;
+  function mShow() {
+    if (mCur || !mQ.length) return;
+    if (!$('modal').classList.contains('hidden')) { setTimeout(mShow, 300); return; }   /* 다른 확인창·롤러가 떠 있으면 닫힌 뒤에 */
+    mCur = mQ.shift();
+    $('modalBox').innerHTML = '<div class="mtitle">' + esc(S(mCur.yn ? 'STR_TITLE_CONFIRM' : 'STR_TITLE_NOTICE')) + '</div>' +
+      '<div style="padding:14px;white-space:pre-line">' + esc(mCur.msg) + '</div><div class="sfoot">' +
+      (mCur.yn ? '<button data-m="no">' + esc(S('STR_BTN_NO')) + '</button><button class="primary" data-m="yes">' + esc(S('STR_BTN_YES')) + '</button>'
+               : '<button data-m="no">' + esc(S('STR_BTN_CLOSE')) + '</button>') + '</div>';
+    $('modal').classList.remove('hidden');
+    $('modal').onclick = function (ev) { var m = ev.target.closest('[data-m]'); if (m) mDone(m.getAttribute('data-m') === 'yes'); };
+  }
+  function mDone(v) { var c = mCur; if (!c) return; mCur = null; $('modal').classList.add('hidden'); $('modal').onclick = null; c.res(v); mShow(); }
+  function askYN(msg) { return new Promise(function (res) { mQ.push({ yn: 1, msg: msg, res: res }); mShow(); }); }
+  function notice(msg) { return new Promise(function (res) { mQ.push({ msg: msg, res: res }); mShow(); }); }
   var sheetRender = null;   /* 언어가 바뀌면 다시 그리기 */
   /* 10-03(사용자 지시 — 주화면과 모든 팝업에서 뒤로·앞으로 이동 막기) — 브라우저 기록 맨 위에 늘 "막이" 한 칸을 둠.
    * 뒤로 가기를 누르면 그 칸이 빠지며 popstate가 오는데, 그때 떠 있는 것(전체 화면 보기 > 확인창·롤러 > 팝업) 하나만 닫고
@@ -1515,7 +1534,8 @@
     renderFn();
   }
   function realCloseSheet(noPoll) {   /* noPoll — show()가 주화면 아닌 화면으로 바꾸며 닫을 때(11-23) */
-    if (!dyCloseOk()) return;   /* 12-29 — 영농일지에 적용 안 한 바꿈이 있으면 물음 */
+    if (!dyCloseOk(noPoll)) return;   /* 12-29 — 영농일지에 적용 안 한 바꿈이 있으면 물음([예]면 버리고 다시 닫음) */
+    mQ.forEach(function (q) { q.res(false); }); mQ = []; if (mCur) mDone(false);   /* 01-02 — 떠 있던 물음은 [아니오]로 */
     sheetRender = null;
     $('sheet').classList.add('hidden');
     $('sheetBody').innerHTML = '';
@@ -1645,8 +1665,9 @@
     });
     if (cam) {
       $('dCapture').addEventListener('change', function () {
-        if (+this.value === INTERVAL_CONTINUOUS && !confirm(S('STR_MSG_CONTINUOUS_CONFIRM'))) { this.value = d.capture_s; return; }   /* 12-19 — 실험용 */
-        d.capture_s = +this.value; setKey('capture', this.value);
+        var sel = this, nv = +this.value, go = function () { d.capture_s = nv; sel.value = nv; setKey('capture', String(nv)); };
+        if (nv === INTERVAL_CONTINUOUS) { sel.value = d.capture_s; askYN(S('STR_MSG_CONTINUOUS_CONFIRM')).then(function (ok) { if (ok) go(); }); return; }   /* 12-19 — 실험용 */
+        go();
       });
       $('dAuto').addEventListener('change', function () {
         d.auto_img = this.checked;
@@ -1670,25 +1691,29 @@
       setLightLeft(d.light ? d.light_left : -1);
     } else {
       $('dInterval').addEventListener('change', function () {
-        if (+this.value === INTERVAL_CONTINUOUS && !confirm(S('STR_MSG_CONTINUOUS_CONFIRM'))) { this.value = d.interval_s; return; }   /* 12-19 — 실험용 */
-        d.interval_s = +this.value; setKey('interval', this.value);
+        var sel = this, nv = +this.value, go = function () { d.interval_s = nv; sel.value = nv; setKey('interval', String(nv)); };
+        if (nv === INTERVAL_CONTINUOUS) { sel.value = d.interval_s; askYN(S('STR_MSG_CONTINUOUS_CONFIRM')).then(function (ok) { if (ok) go(); }); return; }   /* 12-19 — 실험용 */
+        go();
       });
       if ($('dCalib')) $('dCalib').addEventListener('click', function () {   /* 10-13 — 콘 cb_sens_calib_reset_clicked와 같음 */
-        if (!confirm((d.alias || d.name) + '\n' + S('STR_MSG_CALIB_RESET_CONFIRM'))) return;
-        post('api/device/set?mac=' + d.mac + '&key=calib_reset&val=1')
-          .then(function () { toast(S('STR_MSG_CALIB_RESET_QUEUED')); })
-          .catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+        askYN((d.alias || d.name) + '\n' + S('STR_MSG_CALIB_RESET_CONFIRM')).then(function (ok) { if (!ok) return;
+          post('api/device/set?mac=' + d.mac + '&key=calib_reset&val=1')
+            .then(function () { toast(S('STR_MSG_CALIB_RESET_QUEUED')); })
+            .catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+        });
       });
     }
     $('dRestart').addEventListener('click', function () {   /* 12-19 — 콘 cb_device_restart_clicked와 같음 */
-      if (!confirm((d.alias || d.name) + '\n' + S('STR_MSG_DEVICE_RESTART_CONFIRM'))) return;
-      post('api/device/set?mac=' + d.mac + '&key=restart&val=1')
-        .then(function () { toast(S('STR_MSG_DEVICE_RESTART_SENT')); })
-        .catch(function (e) { if (!(e && e.handled)) toast(S('STR_MSG_DEVICE_RESTART_FAIL')); });
+      askYN((d.alias || d.name) + '\n' + S('STR_MSG_DEVICE_RESTART_CONFIRM')).then(function (ok) { if (!ok) return;
+        post('api/device/set?mac=' + d.mac + '&key=restart&val=1')
+          .then(function () { toast(S('STR_MSG_DEVICE_RESTART_SENT')); })
+          .catch(function (e) { if (!(e && e.handled)) toast(S('STR_MSG_DEVICE_RESTART_FAIL')); });
+      });
     });
     $('dUnpair').addEventListener('click', function () {
-      if (!confirm((d.alias || d.name) + '\n' + S('STR_MSG_UNPAIR_CONFIRM'))) return;
-      post('api/device/unpair?mac=' + d.mac).then(closeSheet).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      askYN((d.alias || d.name) + '\n' + S('STR_MSG_UNPAIR_CONFIRM')).then(function (ok) { if (!ok) return;
+        post('api/device/unpair?mac=' + d.mac).then(closeSheet).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      });
     });
   }
 
@@ -1962,8 +1987,10 @@
     });
     on('rUnpair', 'click', function () {   /* 11-18 — 자리는 숨고 설정은 남음 */
       var r = last && last.relays && last.relays.filter(function (x) { return x.idx === d.idx; })[0];
-      if (!r || !r.mac || !confirm(relayName(r) + ' (' + r.mac.slice(6) + ')' + String.fromCharCode(10) + S('STR_MSG_UNPAIR_CONFIRM'))) return;
-      post('api/device/unpair?mac=' + r.mac).then(closeSheet).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      if (!r || !r.mac) return;
+      askYN(relayName(r) + ' (' + r.mac.slice(6) + ')' + String.fromCharCode(10) + S('STR_MSG_UNPAIR_CONFIRM')).then(function (ok) { if (!ok) return;
+        post('api/device/unpair?mac=' + r.mac).then(closeSheet).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      });
     });
     on('rAliasApply', 'click', function () {
       var v = $('rAlias').value;
@@ -2213,9 +2240,10 @@
       }).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
     });
     on('camDelAll', function () {
-      if (!confirm(S('STR_MSG_DELETE_ALL_CONFIRM'))) return;
-      post('api/cam/delete_all?mac=' + cam.mac).then(function () { cam.page = 0; cam.sel = null; loadPhotos(); })
-        .catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      askYN(S('STR_MSG_DELETE_ALL_CONFIRM')).then(function (ok) { if (!ok) return;
+        post('api/cam/delete_all?mac=' + cam.mac).then(function () { cam.page = 0; cam.sel = null; loadPhotos(); })
+          .catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      });
     });
     on('camPrev', function () { var u = photoUrl(cam.sel); loadPhoto(u).then(openViewer).catch(function () {}); });
     $('sheetBody').querySelectorAll('[data-ph]').forEach(function (row) {
@@ -2224,11 +2252,13 @@
         var it = findItem((del || row).getAttribute(del ? 'data-del' : 'data-ph'));
         if (!it) return;
         if (del) {
-          if (!confirm(S('STR_MSG_DELETE_PHOTO_CONFIRM'))) return;
-          post('api/cam/delete?mac=' + cam.mac + '&kind=' + it.kind.charCodeAt(0) + '&seq=' + it.seq).then(function () {
-            if (cam.sel && cam.sel.seq === it.seq && cam.sel.kind === it.kind) cam.sel = null;
-            loadPhotos();
-          }).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+          askYN(S('STR_MSG_DELETE_PHOTO_CONFIRM')).then(function (ok) { if (!ok) return;
+            post('api/cam/delete?mac=' + cam.mac + '&kind=' + it.kind.charCodeAt(0) + '&seq=' + it.seq).then(function () {
+              if (cam.sel && cam.sel.seq === it.seq && cam.sel.kind === it.kind) cam.sel = null;
+              loadPhotos();
+            }).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+            return;
+          });
           return;
         }
         cam.sel = it;
@@ -2290,19 +2320,21 @@
       $('modal').classList.add('hidden');
       $('modal').onclick = null;
       if (a === 'no') return;
-      if (a === 'fmt' && !confirm(S('STR_MSG_SD_FORMAT_CONFIRM'))) { openSdResolve(); return; }
+      if (a === 'fmt') { askYN(S('STR_MSG_SD_FORMAT_CONFIRM')).then(function (ok) { if (ok) sdRun(a); else openSdResolve(); }); return; }
+      sdRun(a);
+    };
+  }
+  function sdRun(a) {   /* 재마운트 / 포맷 보내기 */
       busyStart('LOADING');
       post(a === 'rec' ? 'api/sd/reconnect' : 'api/sd/format').then(function () {
         busyEnd();
-        alert(S(a === 'rec' ? 'STR_MSG_SD_RECONNECT_OK' : 'STR_MSG_SD_FORMAT_OK'));
+        notice(S(a === 'rec' ? 'STR_MSG_SD_RECONNECT_OK' : 'STR_MSG_SD_FORMAT_OK'));
         reloadErrors();
       }).catch(function (e) {
         busyEnd();
         if (e && e.handled) return;
-        alert(S(a === 'rec' ? 'STR_MSG_SD_RECONNECT_FAIL' : 'STR_MSG_SD_FORMAT_FAIL'));
-        openSdResolve();
+        notice(S(a === 'rec' ? 'STR_MSG_SD_RECONNECT_FAIL' : 'STR_MSG_SD_FORMAT_FAIL')).then(openSdResolve);
       });
-    };
   }
 
   /* ── 알림(할 일 AD 5단계): 콘 알림 기록이 기준. 안 본 개수 = 콘 마지막 번호 - 이 브라우저가 본 번호(브라우저마다 따로).
@@ -2473,8 +2505,9 @@
     $('sheetBody').innerHTML = h;
     $('fwBack').addEventListener('click', function () { clearTimeout(fwTimer); openSettings(); });
     on('fwCntl', 'click', function () {
-      if (!confirm(S('STR_MSG_FW_INSTALL_FMT').replace('%s', fw['new']))) return;
-      post('api/fw/install').then(loadFw).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      askYN(S('STR_MSG_FW_INSTALL_FMT').replace('%s', fw['new'])).then(function (ok) { if (!ok) return;
+        post('api/fw/install').then(loadFw).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      });
     });
     on('fwAll', 'click', function () {
       this.disabled = true;
@@ -2550,8 +2583,9 @@
       setKeyVal('auto_known', v ? 1 : 0).then(function () { cfg.auto_known = v; }).catch(function () { renderSettings(); });
     });
     on('stRestart', 'click', function () {
-      if (!confirm(S('STR_MSG_RESTART_CONFIRM'))) return;
-      post('api/restart').then(function () { closeSheet(); toast(Wt('RESTARTING')); }).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      askYN(S('STR_MSG_RESTART_CONFIRM')).then(function (ok) { if (!ok) return;
+        post('api/restart').then(function () { closeSheet(); toast(Wt('RESTARTING')); }).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      });
     });
     on('stResp', 'change', function () {
       var v = +this.value;
@@ -2713,7 +2747,7 @@
   function statsBlockedSd(e) { return e && e.message === 'HTTP 503'; }
 
   function openStats() {
-    if (last && last.sd && last.sd.state === 'io_error') { alert(S('STR_MSG_STATS_BLOCKED_SD_FAIL')); return; }   /* 콘 cb_stats_btn_tap과 같음 */
+    if (last && last.sd && last.sd.state === 'io_error') { notice(S('STR_MSG_STATS_BLOCKED_SD_FAIL')); return; }   /* 콘 cb_stats_btn_tap과 같음 */
     st = st || { scale: 0, cat: 0, mode: 0, kind: 0, dev: 0, ovT: true, ovH: true };
     st.ovT = st.ovH = true;   /* 2026-10-23(사용자 설계) — 열 때마다 개괄은 정밀(기본), 간이는 탭해서 교대 */
     st.offset = 0;
@@ -2742,7 +2776,7 @@
         if (seq !== stSeq) return;
         busyEnd();
         if (e && e.handled) return;
-        if (statsBlockedSd(e)) { alert(S('STR_MSG_STATS_BLOCKED_SD_FAIL')); closeSheet(); return; }
+        if (statsBlockedSd(e)) { notice(S('STR_MSG_STATS_BLOCKED_SD_FAIL')); closeSheet(); return; }
         toast('Error');
       });
   }
@@ -3004,7 +3038,7 @@
       if (!quiet) busyEnd();
       if (e && e.handled) return;
       if (quiet) return;
-      if (statsBlockedSd(e)) { alert(S('STR_MSG_STATS_BLOCKED_SD_FAIL')); closeSheet(); return; }
+      if (statsBlockedSd(e)) { notice(S('STR_MSG_STATS_BLOCKED_SD_FAIL')); closeSheet(); return; }
       toast('Error');
     });
   }
@@ -3036,8 +3070,9 @@
     /* 콘: 기록 팝업을 닫으면 통계 팝업. 10-13 — 표를 보는 동안엔 1분 갱신이 건너뛰므로 닫을 때 바로 다시 받음(콘은 타이머가 계속 돎) */
     $('recBack').addEventListener('click', function () { openSheet(renderStats); loadStats(false); startStatsTimer(); });
     $('recDel').addEventListener('click', function () {
-      if (!confirm(S('STR_CONFIRM_DELETE_STATS'))) return;
-      post('api/stats/delete_all').then(function () { rec.page = 0; loadRecord(); }).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      askYN(S('STR_CONFIRM_DELETE_STATS')).then(function (ok) { if (!ok) return;
+        post('api/stats/delete_all').then(function () { rec.page = 0; loadRecord(); }).catch(function (e) { if (!(e && e.handled)) toast('Error'); });
+      });
     });
     $('sheetBody').querySelectorAll('[data-rpg]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -3665,9 +3700,9 @@
   var dv = { st: [], dx: null, dxSel: {}, dxDone: {}, ed: null, meas: {}, open: {}, exp: null, exp0: null, err: {}, view: 'stage', cal: { m: '', d: '' }, day: '', sf: {}, here: null, addt: null, scroll: null };
   function dyView() { return dv.st[dv.st.length - 1] || { v: 'today' }; }
   function dyGo(v) { dyExpClose(); dv.st.push(v); dv.dx = v.v === 'dx' ? v.p : null; dyTop = true; renderDiary(); }
-  function dyBack() {
+  function dyBack(force) {
     var v = dyView();
-    if (v.v === 'sec' && dv.ed && dySecDirty(dv.ed) && !confirm(Wt('D7_DISCARD_Q'))) return;
+    if (!force && v.v === 'sec' && dv.ed && dySecDirty(dv.ed)) { askYN(Wt('D7_DISCARD_Q')).then(function (ok) { if (ok) dyBack(true); }); return; }
     dyExpClose();
     dv.st.pop();
     if (v.v === 'sec') dv.ed = null;
@@ -3790,14 +3825,14 @@
   function openDiaryHome() { dyOpen({ v: 'diary' }); }    /* 카드의 [영농일지 ›]·머리 책 단추 */
   function openFarmSet() { dyOpen({ v: 'farm' }); }       /* 카드의 [농장 ›] */
   /* 닫을 때 — 적용 안 한 바꿈이 있으면 물음([예] = 버리고 닫음) */
-  function dyCloseOk() {
+  function dyCloseOk(noPoll) {
     if (sheetRender !== renderDiary || wz) return true;
-    dyExpClose();
+    dyExpClose(true);   /* 닫을 때는 "다음 작기부터도?"를 묻지 않음(버릴지부터) */
     var dirty = dyDirty() || (dv.ed && dySecDirty(dv.ed));
     if (!dirty) return true;
-    if (!confirm(Wt('D7_DISCARD_Q'))) return false;
-    dyDiscard(); dv.ed = null; renderDiaryCard();
-    return true;
+    if (mCur || mQ.length) return false;   /* 이미 묻는 중 */
+    askYN(Wt('D7_DISCARD_Q')).then(function (ok) { if (!ok) return; dyDiscard(); dv.ed = null; renderDiaryCard(); realCloseSheet(noPoll); });
+    return false;
   }
   /* 머리 — [뒤로] 제목 … [적용] [X]. apply: 'diary' = 영농일지 작업 복사본, 'sec' = 농장 설정 한 칸, 없음 = 바뀐 것이 있을 때만(오늘) */
   function dyHead(title, sub, extra, apply) {
@@ -3873,7 +3908,7 @@
   function dyTodayHtml() {
     if (!dmGrowFacs(dl.farm).length) return dySetupHtml(dyTodayTitle());
     var today = dToday(), day = dv.day || today, cycs = dyCycs(), wk = dyWeek(), items = dmItems(cycs, wk[0], wk[6], today), od = day === today ? dmOverdue(cycs, today) : [], un = dmUnbound(dl.farm);
-    var h = dyHead(dyTodayTitle()) + '<div class="dyweek">' + wk.map(function (d) {
+    var h = dyHead(dyTodayTitle(), '', '', 'diary') + '<div class="dyweek">' + wk.map(function (d) {
       var n = items.filter(function (x) { return x.d === d && dyMine(x) && !x.done; }).length;
       return '<button class="dyday' + (d === day ? ' today' : '') + (n === 0 ? ' free' : '') + '" data-dday="' + d + '"><span>' + esc(dyDayLabel(d)) + '</span><b>' + dParse(d).getDate() + '</b>' +
         '<i>' + new Array(Math.min(n, 4) + 1).join('&bull;') + '</i></button>';
@@ -3897,16 +3932,21 @@
       ft.map(function (t) { return '<div class="dyrow tap" data-droot="diary"><span class="ck"></span><div class="grow"><div>' + esc(t.name) + '</div><div class="sub">' + esc(dShow(t.d)) + '</div></div></div>'; }).join('');
     return h + dyRootLinks('today');
   }
-  /* 보기 줄(오늘) — 동그라미는 표시만, 누르면 영농일지의 그 일 */
+  /* 오늘의 줄(01-02 사용자) — 동그라미 = 그 자리에서 바로 했음/풀기(영농일지와 같음, 맨 위 [적용]으로 저장), 이름·› = 영농일지의 그 일로(명시적 이동) */
   function dyViewRow(x) {
     var st = x.t.rep ? dmSt(x.t, x.d) : dmSt(x.t), sub = [];
     if (x.d !== dToday()) sub.push(dShow(x.d));
     if (x.t.who !== 'me') sub.push(Wt('DY_WHO_' + x.t.who));
     if (x.t.opt) sub.push(Wt('D3_OPT'));
-    return '<div class="dyrow tap ' + st + '" data-dgoto="' + dyKey(x) + '"><span class="ck">' + (st === 'done' ? '&#x2713;' : '') + '</span>' +
+    return '<div class="dyrow tap ' + st + '" data-dgoto="' + dyKey(x) + '"><span class="ck tap" data-dck="' + dyKey(x) + '">' + (st === 'done' ? '&#x2713;' : '') + '</span>' +
       '<div class="grow"><div>' + (x.t.must ? '<span class="must">' + esc(Wt('D3_MUST')) + '</span> ' : '') + esc(dyTaskName(x.t)) + '</div>' +
       (sub.length || x.late ? '<div class="sub">' + esc(sub.join(' · ')) + (x.late ? (sub.length ? ' · ' : '') + '<span class="sub red">' + esc(fmt(Wt('D7_LATE'), x.late)) + '</span>' : '') + '</div>' : '') +
       '</div><span class="chev">&rsaquo;</span></div>';
+  }
+  /* 오늘 → 영농일지로 가기 전 — 적용 안 한 바꿈이 있으면 먼저 적용할지 물음([아니오]면 바꿈을 그대로 가지고 감 — 영농일지의 [적용]이 같은 것을 저장) */
+  function dyGotoAsk(key) {
+    if (!dyDirty()) { dyGoto(key); return; }
+    askYN(Wt('D8_APPLY_FIRST_Q')).then(function (ok) { if (ok) dyApply().then(function () { dyGoto(key); }); else dyGoto(key); });
   }
   function dyGoto(key) {   /* 오늘 → 영농일지의 그 일(그 단계를 펼치고 그 줄을 펼침) */
     var x = dyFind(key); if (!x || !x.t) return;
@@ -4065,12 +4105,12 @@
   }
   function dyExpOpen(key) { dv.exp = key; var x = dyFind(key); dv.exp0 = x && x.t ? JSON.stringify(x.t.plan || null) : null; }
   /* 접을 때 — 계획을 바꿨으면 "다음 작기부터도?"(설계 11.3 2.5). [예] = 틀(농장 기본)에 */
-  function dyExpClose() {
+  function dyExpClose(noAsk) {
     var key = dv.exp; if (!key) return;
     dv.exp = null; delete dv.err[key];
-    var x = dyFind(key); if (!x || !x.t || x.t.rep) return;
+    var x = dyFind(key); if (!x || !x.t || x.t.rep || noAsk) return;
     if (dv.exp0 !== JSON.stringify(x.t.plan || null) && x.t.plan && dmSt(x.t) === 'todo') {
-      if (confirm(fmt(Wt('D8_TPL_Q'), dyTaskName(x.t), dyRelTextNew(x)))) dmToTpl(dl.farm, x.c, x.t, dToday());
+      askYN(fmt(Wt('D8_TPL_Q'), dyTaskName(x.t), dyRelTextNew(x))).then(function (ok) { if (ok) { dmToTpl(dl.farm, x.c, x.t, dToday()); renderDiary(); } });
     }
   }
   function dyRelTextNew(x) { var sd = dmSched(x.c, dToday()), off = dDiff(x.t.plan, sd[x.t.id].base), t = { ref: x.t.ref, off: off }; return dyRelText(x.c, t); }
@@ -4080,13 +4120,17 @@
     var t = x.t, c = x.c, today = dToday(), st = t.rep ? dmSt(t, x.d) : dmSt(t);
     if (st === 'done') {
       var rec = t.rep ? t.dd[x.d] : t.done, sv = dySavedTask(c.id, t.id), saved = sv && (t.rep ? sv.dd && sv.dd[x.d] : sv.done);
-      if ((rec && rec.m) || saved) { if (!confirm(fmt(Wt('D8_UNDO_Q'), dShow(t.rep ? x.d : t.done.d), dyTaskName(t)))) return; }
-      dmSetState(c, t, 'todo', { on: x.d });
-      dyAfterState(x, 'todo'); renderDiary(); return;
+      var undo = function () { dmSetState(c, t, 'todo', { on: x.d }); dyAfterState(x, 'todo'); renderDiary(); };
+      if ((rec && rec.m) || saved) { askYN(fmt(Wt('D8_UNDO_Q'), dShow(t.rep ? x.d : t.done.d), dyTaskName(t))).then(function (ok) { if (ok) undo(); }); return; }
+      undo(); return;
     }
     if (t.rep && x.d > today) { toast(Wt('D8_BAD_FUTURE')); return; }
     var dd = t.rep ? { d: today } : dmDoneDefault(c, t, today);
-    if (dd.bad) { toast(dyBadText(dd.bad)); return; }
+    if (dd.bad) {   /* 순서에 걸림 — 영농일지에서는 까닭만, 오늘에서는 영농일지로 갈지 물음(01-02 사용자: 명시적으로 이동) */
+      if (dyView().v === 'today') askYN(dyBadText(dd.bad) + '\n' + Wt('D8_GO_DIARY_Q')).then(function (ok) { if (ok) dyGotoAsk(key); });
+      else toast(dyBadText(dd.bad));
+      return;
+    }
     dmSetState(c, t, 'done', { d: dd.d, est: dd.est, on: x.d, v: dyDefVal(x), at: dNow() });
     dyAfterState(x, 'done'); renderDiary();
   }
@@ -4106,8 +4150,9 @@
       var dd = t.rep ? { d: today } : dmDoneDefault(c, t, today); if (dd.bad) { dv.err[key] = dyBadText(dd.bad); renderDiary(); return; }
       dmSetState(c, t, 'done', { d: dd.d, est: dd.est, on: x.d, v: dyDefVal(x), at: dNow() });
     } else {
-      if (cur === 'done') { var sv = dySavedTask(c.id, t.id), rec = t.rep ? t.dd[x.d] : t.done; if ((rec && rec.m) || (sv && (t.rep ? sv.dd && sv.dd[x.d] : sv.done))) { if (!confirm(fmt(Wt('D8_UNDO_Q'), dShow(t.rep ? x.d : t.done.d), dyTaskName(t)))) return; } }
-      dmSetState(c, t, v, { on: x.d, at: dNow() });
+      var go = function () { dmSetState(c, t, v, { on: x.d, at: dNow() }); delete dv.err[key]; dyAfterState(x, v); renderDiary(); };
+      if (cur === 'done') { var sv = dySavedTask(c.id, t.id), rec = t.rep ? t.dd[x.d] : t.done; if ((rec && rec.m) || (sv && (t.rep ? sv.dd && sv.dd[x.d] : sv.done))) { askYN(fmt(Wt('D8_UNDO_Q'), dShow(t.rep ? x.d : t.done.d), dyTaskName(t))).then(function (ok) { if (ok) go(); }); return; } }
+      go(); return;
     }
     delete dv.err[key];
     dyAfterState(x, v); renderDiary();
@@ -4143,9 +4188,10 @@
     var c = dl.cyc[cid], H = dv.here; if (!c || !H) return;
     var idx = {}; c.stages.forEach(function (s, i) { idx[s.k] = i; });
     var n = c.tasks.filter(function (t) { return !t.rep && !t.main && !t.done && !t.skip && !t.pass && idx[t.st] <= idx[H.st]; }).length;
-    if (!confirm(fmt(Wt('D8_HERE_Q'), dyStName(H.st), H.d ? dShow(H.d) : Wt('D8_UNKNOWN'), n))) return;
-    dmHere(c, H.st, H.d || null, dNow(), dToday());
-    dv.here = null; dv.open = {}; renderDiary();
+    askYN(fmt(Wt('D8_HERE_Q'), dyStName(H.st), H.d ? dShow(H.d) : Wt('D8_UNKNOWN'), n)).then(function (ok) { if (!ok) return;
+      dmHere(c, H.st, H.d || null, dNow(), dToday());
+      dv.here = null; dv.open = {}; renderDiary();
+    });
   }
   /* 일 추가(설계 11.7) — 이름, 단계, 날(못 박기) 또는 다른 일에 잇기 */
   function dyAddHtml(c) {
@@ -4169,8 +4215,8 @@
     if (A.how === 'day' && !A.day) { toast(Wt('D2_NEED_DATE')); return; }
     var t = dmAddTask(c, A.how === 'day' ? { name: A.name.trim(), st: A.st, day: A.day } : { name: A.name.trim(), st: A.st, ref: A.ref, off: +A.off || 0 }, dToday());
     dv.addt = null;
-    if (confirm(fmt(Wt('D8_TPL_ADD_Q'), t.name))) dmToTpl(dl.farm, c, t, dToday());
     dv.open[c.id + '|' + t.st] = true; dv.scroll = c.id + '|' + t.id + '|'; renderDiary();
+    askYN(fmt(Wt('D8_TPL_ADD_Q'), t.name)).then(function (ok) { if (ok) { dmToTpl(dl.farm, c, t, dToday()); renderDiary(); } });
   }
   /* 새 작기(비었음) — 작물은 농장 설정의 동 작물. 입상 예정(그날) / 진행 중(지금 단계, 시작한 날 — 모르면 비움) */
   function dyStartForm(f) {
@@ -4200,20 +4246,20 @@
     renderDiary();
   }
   function dyFinishCycle(id) {   /* 작기 끝내기(묻고, 화면 안에만 — [적용]으로 저장) */
-    var c = dl.cyc[id]; if (!c || !confirm(Wt('DY_FINISH_Q'))) return;
-    dmEndCycle(dl.farm, c, 'done', dToday()); dv.exp = null;
-    renderDiary();
+    var c = dl.cyc[id]; if (!c) return;
+    askYN(Wt('DY_FINISH_Q')).then(function (ok) { if (!ok) return; dmEndCycle(dl.farm, c, 'done', dToday()); dv.exp = null; renderDiary(); });
   }
   /* 처음부터 다시 하기(농장 설정) — 콘은 지우지 않고 diary_old_<시각>으로 옮겨 둠 */
   function dyReset() {
-    if (!confirm(Wt('D6_RESET_Q'))) return;
-    busyStart('D2_SAVING');
-    post('api/diary/reset').then(function () {
-      busyEnd();
-      dl = { farm: null, cyc: {}, saved: null, loaded: false, loading: false, err: '', day: '', sum: null, sumAsked: true };
-      dv.st = [{ v: 'today' }]; dv.ed = null; dv.dx = null; dv.exp = null; wz = null; dyTop = true;
-      renderDiary(); renderDiaryCard(); dyLoad();
-    }).catch(function () { busyEnd(); toast('Error'); });
+    askYN(Wt('D6_RESET_Q')).then(function (ok) { if (!ok) return;
+      busyStart('D2_SAVING');
+      post('api/diary/reset').then(function () {
+        busyEnd();
+        dl = { farm: null, cyc: {}, saved: null, loaded: false, loading: false, err: '', day: '', sum: null, sumAsked: true };
+        dv.st = [{ v: 'today' }]; dv.ed = null; dv.dx = null; dv.exp = null; wz = null; dyTop = true;
+        renderDiary(); renderDiaryCard(); dyLoad();
+      }).catch(function () { busyEnd(); toast('Error'); });
+    });
   }
   /* 작기 하나를 따로 바로 저장(문제 진단이 할 일을 넣을 때 — 진단 창은 저장까지가 한 동작) */
   function dySaveCyc(c, farm) {
@@ -4238,12 +4284,12 @@
     else if (has('data-dback') || has('data-dhome')) dyBack();
     else if (has('data-dgo')) dyGo({ v: a('data-dgo') });
     else if (has('data-droot')) dyRoot(a('data-droot'));
-    else if (has('data-dgoto')) dyGoto(a('data-dgoto'));
+    else if (has('data-dgoto')) dyGotoAsk(a('data-dgoto'));
     else if (has('data-dck')) dyCheck(a('data-dck'));
     else if (has('data-dtask')) { var k = a('data-dtask'), same = dv.exp === k; dyExpClose(); if (!same) dyExpOpen(k); renderDiary(); }
     else if (has('data-dst')) dyState(a('data-dst'), a('data-v'));
     else if (has('data-dunplan')) { var x = dyFind(a('data-dunplan')); if (x && x.t) { dmSetPlan(x.t, null); renderDiary(); } }
-    else if (has('data-ddelt')) { var y = dyFind(a('data-ddelt')); if (y && y.t && confirm(fmt(Wt('D8_DEL_Q'), dyTaskName(y.t)))) { dmDelTask(y.c, y.t); dv.exp = null; renderDiary(); } }
+    else if (has('data-ddelt')) { var y = dyFind(a('data-ddelt')); if (y && y.t) askYN(fmt(Wt('D8_DEL_Q'), dyTaskName(y.t))).then(function (ok) { if (ok) { dmDelTask(y.c, y.t); dv.exp = null; renderDiary(); } }); }
     else if (has('data-dsopen')) { var sk = a('data-dsopen'), cur = dv.open[sk]; dv.open[sk] = !(cur != null ? cur : t.querySelector('.dytag.fix')); renderDiary(); }
     else if (has('data-dview')) { dyExpClose(); dv.view = a('data-dview'); renderDiary(); }
     else if (has('data-dcal')) { var m = dv.cal.m || dToday().slice(0, 7), d0 = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + (+a('data-dcal')), 1); dv.cal.m = d0.getFullYear() + '-' + pad2(d0.getMonth() + 1); renderDiary(); }
@@ -4745,8 +4791,9 @@
       dyGo({ v: 'sec', k: k });
     };
     if (!dyDirty()) { go(); return; }
-    if (!confirm(Wt('D8_APPLY_FIRST_Q'))) return;
-    dyApply().then(function () { if (!dyDirty()) go(); });
+    askYN(Wt('D8_APPLY_FIRST_Q')).then(function (ok) { if (!ok) return;
+      dyApply().then(function () { if (!dyDirty()) go(); });
+    });
   }
   function dySecBody(k, E, inWizard) {
     if (k === 'name') return dySecName(E);
@@ -5095,8 +5142,10 @@
     if (t.hasAttribute('data-fadd')) { var nf = dmNewFac(E.f, 'grow', dyNextName(E.f)); nf.crop = E.f.crops[0]; renderDiary(); return; }
     if (t.hasAttribute('data-fdel')) {
       var fd = dmFac(E.f, a('data-fdel')); if (!fd) return;
-      if (!confirm(fmt(Wt('D7_DELETE_Q'), fd.name, E.f.cycles.filter(function (c) { return c.fac === fd.id; }).length))) return;
-      E.del = (E.del || []).concat(dmDeleteFac(E.f, fd.id)); renderDiary(); return;
+      askYN(fmt(Wt('D7_DELETE_Q'), fd.name, E.f.cycles.filter(function (c) { return c.fac === fd.id; }).length)).then(function (ok) { if (!ok) return;
+        E.del = (E.del || []).concat(dmDeleteFac(E.f, fd.id)); renderDiary(); return;
+      });
+      return;
     }
     if (t.hasAttribute('data-wtcrop')) { E.crop = a('data-wtcrop'); renderDiary(); return; }
     if (t.hasAttribute('data-toff')) {   /* 틀: 기준에서 며칠(기본과 같으면 지움) */
@@ -5148,12 +5197,13 @@
     else if (t.hasAttribute('data-wdate')) { dmSetPath(E, a('data-wdate'), t.value); renderDiary(); }
     else if (t.hasAttribute('data-fcrop')) {   /* 동의 작물 — 진행 중인 작기가 있으면 그 작기도 새 작물 일정으로(적용 때) */
       var fc = dmFac(E.f, a('data-fcrop')), ref = fc && dmActiveCycleRef(E.f, fc.id);
-      if (ref && !confirm(fmt(Wt('D8_CROP_Q'), fc.name, dyCropName(t.value)))) { renderDiary(); return; }
-      fc.crop = t.value; renderDiary();
+      var nv = t.value;
+      if (ref) { renderDiary(); askYN(fmt(Wt('D8_CROP_Q'), fc.name, dyCropName(nv))).then(function (ok) { if (ok) { fc.crop = nv; renderDiary(); } }); return; }
+      fc.crop = nv; renderDiary();
     }
     else if (t.hasAttribute('data-frest')) {   /* 재배 끔 = 쉬는 동(설정은 그대로, 진행 중인 작기는 끝남 — 적용 때) */
       var fr = dmFac(E.f, a('data-frest')), on = !t.checked;
-      if (on && dmActiveCycleRef(E.f, fr.id) && !confirm(Wt('D7_REST_Q'))) { renderDiary(); return; }
+      if (on && dmActiveCycleRef(E.f, fr.id)) { renderDiary(); askYN(Wt('D7_REST_Q')).then(function (ok) { if (ok) { fr.rest = true; renderDiary(); } }); return; }
       if (on) fr.rest = true; else delete fr.rest; renderDiary();
     }
     else if (t.hasAttribute('data-tuse')) {   /* 틀: 씀/안 씀 */
