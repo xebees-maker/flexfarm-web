@@ -3367,6 +3367,21 @@
     });
     return bad;
   }
+  /* 늦게 체크할 때의 한 날(설계 3.1 "늦은 체크는 실제로 한 날") — 오늘이 순서에 맞으면 오늘, 아니면 그 일의 날(계획·예정)이
+   * 순서에 맞으면 그날, 아니면 순서에 맞는 가장 늦은 날(둘 다 추정).
+   * 순서에 맞는 날이 없으면 { bad } */
+  function dmDoneDefault(c, t, today) {
+    var bad = dmCheckDay(c, t, today, 'done', today); if (!bad) return { d: today };
+    var sd = dmSched(c, today), r = t.ref ? dmTask(c, t.ref) : null, lo = null, hi = today;
+    if (r) { var rd = sd[r.id].d; if (t.off >= 0) lo = rd; else if (rd < hi) hi = rd; }
+    c.tasks.forEach(function (x) {
+      if (x.ref !== t.id || x === t || !dmFixed(x)) return;
+      var xd = sd[x.id].d; if (x.off >= 0) { if (xd < hi) hi = xd; } else if (lo === null || xd > lo) lo = xd;
+    });
+    if (lo !== null && lo > hi) return { bad: bad };
+    var own = sd[t.id].d, d = own && own <= hi && (lo === null || own >= lo) ? own : hi;
+    return dmCheckDay(c, t, d, 'done', today) ? { bad: bad } : { d: d, est: 1 };
+  }
   /* 상태 바꾸기 — o = { d 한 날, v 값, on 매일 하는 일의 그날, at 입력 시각, m 손으로 넣음 } */
   function dmSetState(c, t, st, o) {
     o = o || {};
@@ -3378,7 +3393,7 @@
     delete t.done; delete t.skip; delete t.pass;
     if (st === 'skip') t.skip = { at: o.at || null };
     else if (st === 'done') {
-      t.done = { d: o.d || null, at: o.at || null }; if (o.v) t.done.v = o.v; if (o.m) t.done.m = 1;
+      t.done = { d: o.d || null, at: o.at || null }; if (o.v) t.done.v = o.v; if (o.m) t.done.m = 1; if (o.est) t.done.est = 1;
       if (t.input === 'spawnDate' && o.v && o.v.date) { var sp = dmMain(c, 'spawn'); if (sp && !sp.done) sp.plan = o.v.date; }   /* 받은 접종일 = 접종 계획 */
       if (t.input === 'next' && o.v) c.nextPlan = o.v;
     }
@@ -4070,9 +4085,9 @@
       dyAfterState(x, 'todo'); renderDiary(); return;
     }
     if (t.rep && x.d > today) { toast(Wt('D8_BAD_FUTURE')); return; }
-    var bad = t.rep ? null : dmCheckDay(c, t, today, 'done', today);
-    if (bad) { toast(dyBadText(bad)); return; }
-    dmSetState(c, t, 'done', { d: today, on: x.d, v: dyDefVal(x), at: dNow() });
+    var dd = t.rep ? { d: today } : dmDoneDefault(c, t, today);
+    if (dd.bad) { toast(dyBadText(dd.bad)); return; }
+    dmSetState(c, t, 'done', { d: dd.d, est: dd.est, on: x.d, v: dyDefVal(x), at: dNow() });
     dyAfterState(x, 'done'); renderDiary();
   }
   /* 폐상 작업을 했음 = 작기 끝(적용 때 저장). 배지 예약이 있으면 같은 재배사에 다음 작기 */
@@ -4088,8 +4103,8 @@
     if (v === cur) return;
     if (v === 'done') {
       if (t.rep && x.d > today) { toast(Wt('D8_BAD_FUTURE')); return; }
-      var bad = t.rep ? null : dmCheckDay(c, t, today, 'done', today); if (bad) { dv.err[key] = dyBadText(bad); renderDiary(); return; }
-      dmSetState(c, t, 'done', { d: today, on: x.d, v: dyDefVal(x), at: dNow() });
+      var dd = t.rep ? { d: today } : dmDoneDefault(c, t, today); if (dd.bad) { dv.err[key] = dyBadText(dd.bad); renderDiary(); return; }
+      dmSetState(c, t, 'done', { d: dd.d, est: dd.est, on: x.d, v: dyDefVal(x), at: dNow() });
     } else {
       if (cur === 'done') { var sv = dySavedTask(c.id, t.id), rec = t.rep ? t.dd[x.d] : t.done; if ((rec && rec.m) || (sv && (t.rep ? sv.dd && sv.dd[x.d] : sv.done))) { if (!confirm(fmt(Wt('D8_UNDO_Q'), dShow(t.rep ? x.d : t.done.d), dyTaskName(t)))) return; } }
       dmSetState(c, t, v, { on: x.d, at: dNow() });
@@ -4102,7 +4117,7 @@
     var t = x.t, c = x.c, today = dToday(), done = dmSt(t) === 'done', bad = dmCheckDay(c, t, val, done ? 'done' : 'plan', today);
     if (bad) { dv.err[key] = dyBadText(bad); renderDiary(); return; }
     delete dv.err[key];
-    if (done) { t.done.d = val; t.done.m = 1; t.done.at = dNow(); }
+    if (done) { t.done.d = val; t.done.m = 1; t.done.at = dNow(); delete t.done.est; }
     else { var sd = dmSched(c, today); dmSetPlan(t, val === sd[t.id].exp ? null : val); }
     renderDiary();
   }
