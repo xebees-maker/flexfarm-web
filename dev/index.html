@@ -241,6 +241,8 @@
   .dyrow .ck { width:22px; height:22px; border-radius:50%; border:2px solid var(--grey); flex:0 0 22px; display:inline-flex;
                align-items:center; justify-content:center; font-size:13px; color:#fff; }
   .dyrow.done .ck { background:var(--green); border-color:var(--green); }
+  .dyrow .ck.tap { position:relative; }   /* 01-02(사용자 — 동그라미를 빗나가면 이름을 누른 것이 됨) — 누르는 곳을 줄 왼쪽 칸 전체로 */
+  .dyrow .ck.tap::before { content:''; position:absolute; left:-14px; right:-10px; top:-10px; bottom:-10px; }
   .dyrow.done .grow > div:first-child { color:var(--muted); }   /* 12-29(사용자) — 했음은 체크만, 취소선은 "안 함"에만 */
   .dyrow.skip .grow > div:first-child { color:var(--muted); text-decoration:line-through; }
   .dyrow .sub.red { color:var(--red); }
@@ -594,6 +596,10 @@
     D8_TPL_FIRST: ['맨 앞 — 입상 계획일', 'First — the planned loading day'], D8_TPL_DEF: ['기본 %d', 'default %d'],
     D8_APPLY_FIRST_Q: ['영농일지에 적용하지 않은 바꿈이 있습니다. 먼저 적용할까요?', 'The farm diary has changes not applied. Apply them first?'],
     D8_GO_DIARY_Q: ['영농일지에서 보시겠습니까?', 'Open it in the farm diary?'],
+    D8_TODAY_BLOCK: ['"%s"을(를) 체크할 수 없습니다.\n%s\n영농일지로 가서 살펴보시겠습니까?', 'Cannot check "%s".\n%s\nGo to the farm diary to look into it?'],
+    D8_PRE_NOT_YET: ['선행 작업 "%s"(%s %s)이(가) 아직 끝나지 않았습니다.', 'The task before it, "%s" (%s %s), is not finished yet.'],
+    D8_PRE: ['선행', 'Before'], D8_POST: ['후행', 'After'],
+    D8_DL_done: ['했음', 'done'], D8_DL_plan: ['계획', 'planned'], D8_DL_exp: ['예정', 'expected'],
     D8_WZ_START_WHY: ['동마다 지금 상태를 고릅니다. 진행 중이면 지금 단계만 알리면 되고, 그 전의 일은 지나간 일이 됩니다', 'Pick the current state of each house. If in progress, just tell the current stage — earlier tasks become passed'],
     D8_WZ_ST_L: ['입상 예정\n진행 중\n비었음', 'Loading planned\nIn progress\nEmpty'],
     D6_RESET_Q: ['정말 처음부터 다시 할까요? 농장 설정과 작기 기록이 모두 비워집니다', 'Start over? The farm setup and all cycle records will be cleared'],
@@ -3407,13 +3413,13 @@
    * 순서에 맞는 날이 없으면 { bad } */
   function dmDoneDefault(c, t, today) {
     var bad = dmCheckDay(c, t, today, 'done', today); if (!bad) return { d: today };
-    var sd = dmSched(c, today), r = t.ref ? dmTask(c, t.ref) : null, lo = null, hi = today;
-    if (r) { var rd = sd[r.id].d; if (t.off >= 0) lo = rd; else if (rd < hi) hi = rd; }
+    var sd = dmSched(c, today), r = t.ref ? dmTask(c, t.ref) : null, lo = null, hi = today, loT = null;
+    if (r) { var rd = sd[r.id].d; if (t.off >= 0) { lo = rd; loT = r; } else if (rd < hi) hi = rd; }
     c.tasks.forEach(function (x) {
       if (x.ref !== t.id || x === t || !dmFixed(x)) return;
-      var xd = sd[x.id].d; if (x.off >= 0) { if (xd < hi) hi = xd; } else if (lo === null || xd > lo) lo = xd;
+      var xd = sd[x.id].d; if (x.off >= 0) { if (xd < hi) hi = xd; } else if (lo === null || xd > lo) { lo = xd; loT = x; }
     });
-    if (lo !== null && lo > hi) return { bad: bad };
+    if (lo !== null && lo > hi) return { bad: bad, pre: loT, preD: lo };   /* pre = 걸린 선행 작업(그날이 오늘·뒤 일보다 늦음) */
     var own = sd[t.id].d, d = own && own <= hi && (lo === null || own >= lo) ? own : hi;
     return dmCheckDay(c, t, d, 'done', today) ? { bad: bad } : { d: d, est: 1 };
   }
@@ -3894,6 +3900,7 @@
     if (!r) return n;
     return t.off < 0 ? fmt(Wt('D8_REL_BEFORE'), n, -t.off) : t.off > 0 ? fmt(Wt('D8_REL_AFTER'), n, t.off) : fmt(Wt('D8_REL_SAME'), n);
   }
+  function dyDayKind(t) { return t.done ? 'done' : t.plan ? 'plan' : 'exp'; }   /* 그 일의 날이 한 날·계획·예정 중 무엇인지 */
   function dyBadText(b) { return b ? (b.t ? fmt(Wt(b.k), dyTaskName(b.t), dShow(b.d)) : Wt(b.k)) : ''; }
   /* 창(묻는 창·보기 창) — 반영 단추 없음 */
   function dyModal(h, onClick, onChange) {
@@ -3927,27 +3934,22 @@
         esc(fmt(Wt('D7_BIND_NEED'), ub.map(function (u) { return Wt(D6_EQ_NAME[u.eq]); }).join(', '))) + '</div><div class="sub">' + esc(Wt('D8_ROOT_farm')) + '</div></div><span class="chev">&rsaquo;</span></div>';
       if (c && !rows.length && !ub.length) h += '<div class="help" style="padding-top:8px">' + esc(Wt('D3_NONE_TODAY')) + '</div>';
     });
-    /* 농장 할 일(진단이 넣은 일) — 동그라미 = 그 자리에서 했음/풀기(01-02), 이름·› = 영농일지 홈(명시적 이동). 오늘 한 것은 남겨 보임 */
+    /* 농장 할 일(진단이 넣은 일) — 줄 어디를 눌러도 그 자리에서 했음/풀기(01-02). 오늘 한 것은 남겨 보임 */
     var ft = (dl.farm.tasks || []).filter(function (t) { return !t.done || t.done === dToday(); });
     if (ft.length) h += '<div class="dyhead tap" data-droot="diary"><b>' + esc(Wt('D5_FARM')) + '</b><span class="grow"></span><span class="chev">&rsaquo;</span></div>' +
-      ft.map(function (t) { return '<div class="dyrow tap' + (t.done ? ' done' : '') + '" data-droot="diary"><span class="ck tap" data-dfk="' + t.id + '">' + (t.done ? '&#x2713;' : '') + '</span><div class="grow"><div>' + esc(t.name) + '</div><div class="sub">' + esc(dShow(t.d)) + '</div></div><span class="chev">&rsaquo;</span></div>'; }).join('');
+      ft.map(function (t) { return '<div class="dyrow tap' + (t.done ? ' done' : '') + '" data-dfk="' + t.id + '"><span class="ck">' + (t.done ? '&#x2713;' : '') + '</span><div class="grow"><div>' + esc(t.name) + '</div><div class="sub">' + esc(dShow(t.d)) + '</div></div></div>'; }).join('');
     return h + dyRootLinks('today');
   }
-  /* 오늘의 줄(01-02 사용자) — 동그라미 = 그 자리에서 바로 했음/풀기(영농일지와 같음, 맨 위 [적용]으로 저장), 이름·› = 영농일지의 그 일로(명시적 이동) */
+  /* 오늘의 줄(01-02 사용자) — 줄 어디를 눌러도 체크(바로 했음/풀기, 맨 위 [적용]으로 저장). 고칠 것(순서)이 있으면 영농일지로 갈지 물음 */
   function dyViewRow(x) {
     var st = x.t.rep ? dmSt(x.t, x.d) : dmSt(x.t), sub = [];
     if (x.d !== dToday()) sub.push(dShow(x.d));
     if (x.t.who !== 'me') sub.push(Wt('DY_WHO_' + x.t.who));
     if (x.t.opt) sub.push(Wt('D3_OPT'));
-    return '<div class="dyrow tap ' + st + '" data-dgoto="' + dyKey(x) + '"><span class="ck tap" data-dck="' + dyKey(x) + '">' + (st === 'done' ? '&#x2713;' : '') + '</span>' +
+    return '<div class="dyrow tap ' + st + '" data-dck="' + dyKey(x) + '"><span class="ck">' + (st === 'done' ? '&#x2713;' : '') + '</span>' +
       '<div class="grow"><div>' + (x.t.must ? '<span class="must">' + esc(Wt('D3_MUST')) + '</span> ' : '') + esc(dyTaskName(x.t)) + '</div>' +
       (sub.length || x.late ? '<div class="sub">' + esc(sub.join(' · ')) + (x.late ? (sub.length ? ' · ' : '') + '<span class="sub red">' + esc(fmt(Wt('D7_LATE'), x.late)) + '</span>' : '') + '</div>' : '') +
-      '</div><span class="chev">&rsaquo;</span></div>';
-  }
-  /* 오늘 → 영농일지로 가기 전 — 적용 안 한 바꿈이 있으면 먼저 적용할지 물음([아니오]면 바꿈을 그대로 가지고 감 — 영농일지의 [적용]이 같은 것을 저장) */
-  function dyGotoAsk(key) {
-    if (!dyDirty()) { dyGoto(key); return; }
-    askYN(Wt('D8_APPLY_FIRST_Q')).then(function (ok) { if (ok) dyApply().then(function () { dyGoto(key); }); else dyGoto(key); });
+      '</div></div>';
   }
   function dyGoto(key) {   /* 오늘 → 영농일지의 그 일(그 단계를 펼치고 그 줄을 펼침) */
     var x = dyFind(key); if (!x || !x.t) return;
@@ -4084,9 +4086,20 @@
       h += '<div class="help">' + esc(fmt(Wt('D8_REL'), dyRelText(c, t), dShow(s.exp))) + (t.plan ? ' <button class="small" data-dunplan="' + key + '">' + esc(Wt('D8_TO_EXP')) + '</button>' : '') + '</div>';
     }
     if (dv.err[key]) h += '<div class="help red">' + esc(dv.err[key]) + '</div>';
+    h += dyLinksHtml(c, t);
     if (st === 'done' && t.input) h += dyValHtml(x);
     if (t.custom) h += '<div class="dybtns"><button class="danger small" data-ddelt="' + key + '">' + esc(Wt('D8_DEL_TASK')) + '</button></div>';
     return h + '</div>';
+  }
+  /* 선행·후행(01-02 사용자 — 선후 관계가 잘 안 보임) — 관계(기준 일 + 며칠)로 앞뒤를 가림: 기준 일은 며칠이 0 이상이면 선행, 음수(그 전)면 후행.
+   * 이 일을 기준으로 삼는 일은 반대. 날짜 검사(dmCheckDay)와 같은 규칙. 이름(날 한·계획·예정) */
+  function dyLinksHtml(c, t) {
+    var sd = dmSched(c, dToday()), one = function (x) { return dyTaskName(x) + '(' + dShow(sd[x.id].d) + ' ' + Wt('D8_DL_' + dyDayKind(x)) + ')'; };
+    var r = t.ref ? dmTask(c, t.ref) : null, pre = [], post = [];
+    if (r) (t.off >= 0 ? pre : post).push(r);
+    c.tasks.forEach(function (x) { if (x.ref === t.id && x !== t) (x.off >= 0 ? post : pre).push(x); });
+    var line = function (k, a) { return a.length ? '<div class="help">' + esc(Wt(k)) + ': ' + esc(a.map(one).join(', ')) + '</div>' : ''; };
+    return line('D8_PRE', pre) + line('D8_POST', post);
   }
   function dyCurVal(x) { var t = x.t; return (t.rep ? (t.dd && t.dd[x.d] || {}).v : t.done && t.done.v) || {}; }
   function dyValHtml(x) {
@@ -4128,7 +4141,8 @@
     if (t.rep && x.d > today) { toast(Wt('D8_BAD_FUTURE')); return; }
     var dd = t.rep ? { d: today } : dmDoneDefault(c, t, today);
     if (dd.bad) {   /* 순서에 걸림 — 영농일지에서는 까닭만, 오늘에서는 영농일지로 갈지 물음(01-02 사용자: 명시적으로 이동) */
-      if (dyView().v === 'today') askYN(dyBadText(dd.bad) + '\n' + Wt('D8_GO_DIARY_Q')).then(function (ok) { if (ok) dyGotoAsk(key); });
+      if (dyView().v === 'today') askYN(fmt(Wt('D8_TODAY_BLOCK'), dyTaskName(t), dd.pre ? fmt(Wt('D8_PRE_NOT_YET'), dyTaskName(dd.pre), dShow(dd.preD), Wt('D8_DL_' + dyDayKind(dd.pre))) : dyBadText(dd.bad)))
+        .then(function (ok) { if (ok) dyGoto(key); });   /* 01-02 사용자 — 화면 이동은 명시적으로, [아니오]면 오늘에 남음(체크 안 함) */
       else toast(dyBadText(dd.bad));
       return;
     }
@@ -4276,7 +4290,7 @@
   $('sheet').addEventListener('click', function (ev) {
     if (sheetRender !== renderDiary || wz) return;
     if (ev.target.closest('[data-dfk]')) return;   /* 농장 할 일 동그라미 — 아래 농장 칸 처리기가 맡음(줄의 영농일지 이동과 겹치지 않게) */
-    var t = ev.target.closest('[data-dday],[data-dfac],[data-dback],[data-dhome],[data-dgo],[data-droot],[data-dgoto],[data-dtask],[data-dck],[data-dst],[data-dunplan],[data-ddelt],' +
+    var t = ev.target.closest('[data-dday],[data-dfac],[data-dback],[data-dhome],[data-dgo],[data-droot],[data-dtask],[data-dck],[data-dst],[data-dunplan],[data-ddelt],' +
       '[data-dsopen],[data-dview],[data-dcal],[data-dcald],[data-dhere],[data-dherego],[data-daddt],[data-daddhow],[data-daddgo],[data-dsfm],[data-dsfgo],' +
       '[data-dfinish],[data-dapply],[data-dbind],[data-dsec],[data-dsecsave],[data-d6reset]');
     if (!t) return;
@@ -4286,7 +4300,6 @@
     else if (has('data-dback') || has('data-dhome')) dyBack();
     else if (has('data-dgo')) dyGo({ v: a('data-dgo') });
     else if (has('data-droot')) dyRoot(a('data-droot'));
-    else if (has('data-dgoto')) dyGotoAsk(a('data-dgoto'));
     else if (has('data-dck')) dyCheck(a('data-dck'));
     else if (has('data-dtask')) { var k = a('data-dtask'), same = dv.exp === k; dyExpClose(); if (!same) dyExpOpen(k); renderDiary(); }
     else if (has('data-dst')) dyState(a('data-dst'), a('data-v'));
