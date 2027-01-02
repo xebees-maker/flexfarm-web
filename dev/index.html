@@ -3485,43 +3485,48 @@
     var cur = dmClone(dmMethod(farm, c.crop, null, null, 'task.' + t.k).v || {}); cur.off = off;
     dmSetMethod(farm, c.crop, null, null, 'farm', 'task.' + t.k, cur);
   }
-  /* 일정 읽기 — from~to(포함)의 일. 매일 하는 일은 날마다 한 칸. { c, t, d, done, late } */
+  /* 일정의 줄(01-02 사용자 — 일정은 하나, 오늘·영농일지는 그것을 보여 주는 창) — 줄을 만드는 곳은 여기 하나. 화면은 고르고 늘어놓기만.
+   * 줄 = { c, t, d 그 줄의 날, s 일정(dmSched), st 상태, done, late 늦은 날 수, o 고정 순서(단계 → 작기 안 순서) }.
+   * 매일 하는 일: dmRows는 한 줄(오늘이 기간 안이면 오늘, 아니면 시작 날), dmRowsIn은 기간 안 날마다 한 줄 */
+  function dmRow(c, t, d, s, o, today) {
+    var st = t.rep ? dmSt(t, d) : dmSt(t);
+    return { c: c, t: t, d: d, s: s, st: st, done: st !== 'todo', late: !t.rep && st === 'todo' && today && d < today ? dmDiffDays(today, d) : 0, o: o };
+  }
+  function dmRows(c, today) {
+    var sd = dmSched(c, today), si = {};
+    c.stages.forEach(function (x, i) { si[x.k] = i; });
+    return c.tasks.map(function (t, i) {
+      var s = sd[t.id], d = t.rep && today && today >= s.d && today <= s.to ? today : s.d;
+      return dmRow(c, t, d, s, (si[t.st] != null ? si[t.st] : 99) * 10000 + i, today);
+    });
+  }
+  function dmRowsIn(c, from, to, today) {
+    var out = [];
+    dmRows(c, today).forEach(function (r) {
+      if (!r.t.rep) { if (r.d >= from && r.d <= to) out.push(r); return; }
+      for (var d = r.s.d > from ? r.s.d : from; d <= r.s.to && d <= to; d = dmAddDays(d, 1)) out.push(dmRow(c, r.t, d, r.s, r.o, today));
+    });
+    return out;
+  }
+  function dmByO(a, b) { return a.o - b.o; }
+  function dmByDay(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.o - b.o; }
+  /* 기간의 줄(주 띠·달력·카드) — 날 → 고정 순서 */
   function dmItems(cycs, from, to, today) {
-    var out = [];
-    cycs.forEach(function (c) {
-      var sd = dmSched(c, today);
-      c.tasks.forEach(function (t) {
-        var s = sd[t.id];
-        if (t.rep) { for (var d = s.d > from ? s.d : from; d <= s.to && d <= to; d = dmAddDays(d, 1)) out.push({ c: c, t: t, d: d, done: dmSt(t, d) !== 'todo', late: 0 }); return; }
-        if (s.d >= from && s.d <= to) { var st = dmSt(t); out.push({ c: c, t: t, d: s.d, done: st !== 'todo', late: st === 'todo' && today && s.d < today ? dmDiffDays(today, s.d) : 0 }); }
-      });
-    });
-    return out.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    var out = []; cycs.forEach(function (c) { out = out.concat(dmRowsIn(c, from, to, today)); });
+    return out.sort(dmByDay);
   }
-  function dmOverdue(cycs, today) {   /* 지난 날인데 안 한 일(매일 하는 일·선택 빼고) */
-    var out = [];
-    cycs.forEach(function (c) {
-      var sd = dmSched(c, today);
-      c.tasks.forEach(function (t) { if (!t.rep && !t.opt && dmSt(t) === 'todo' && sd[t.id].d < today) out.push({ c: c, t: t, d: sd[t.id].d, done: false, late: dmDiffDays(today, sd[t.id].d) }); });
-    });
-    return out.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+  /* 늦은 일 = 안 한 채 날이 지난 일(매일 하는 일·선택 빼고) */
+  function dmOverdue(cycs, today) {
+    var out = []; cycs.forEach(function (c) { out = out.concat(dmRows(c, today).filter(function (r) { return r.late && !r.t.opt; })); });
+    return out.sort(dmByDay);
   }
-  /* 오늘 화면의 줄(01-02 사용자 — 체크하면 사라지거나 자리가 바뀜) — 오늘 날인 일, 늦은 일, 오늘 체크(입력)한 일. 체크해도 남고,
-   * 순서는 상태와 날에 따라 바뀌지 않게 단계 순서 → 작기 안의 순서. at = 입력 시각(ISO) → 이 기기의 날 */
+  /* 오늘 화면의 줄 — 오늘 날인 일, 늦은 일, 오늘 체크(입력)한 일. 고정 순서(체크해도 남고 자리 그대로). at = 입력 시각(ISO) → 이 기기의 날 */
   function dmAtDay(at) { if (!at) return null; var x = new Date(at); if (isNaN(x)) return null; return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function dmToday(c, today) {
-    var sd = dmSched(c, today), si = {}, out = [];
-    c.stages.forEach(function (s, i) { si[s.k] = i; });
-    c.tasks.forEach(function (t, i) {
-      var s = sd[t.id], o;
-      if (t.rep) { if (s.d <= today && today <= s.to) o = { c: c, t: t, d: today, done: dmSt(t, today) !== 'todo', late: 0 }; }
-      else {
-        var st = dmSt(t), rec = st === 'done' ? t.done : st === 'skip' ? t.skip : null, late = st === 'todo' && !t.opt && s.d < today;
-        if (s.d === today || late || (rec && dmAtDay(rec.at) === today)) o = { c: c, t: t, d: s.d, done: st !== 'todo', late: late ? dmDiffDays(today, s.d) : 0 };
-      }
-      if (o) { o.o = (si[t.st] != null ? si[t.st] : 99) * 10000 + i; out.push(o); }
-    });
-    return out.sort(function (a, b) { return a.o - b.o; });
+    return dmRows(c, today).filter(function (r) {
+      var t = r.t, rec = t.rep ? null : r.st === 'done' ? t.done : r.st === 'skip' ? t.skip : null;
+      return r.d === today || (r.late && !t.opt) || (rec && dmAtDay(rec.at) === today);
+    }).sort(dmByO);
   }
   /* 단계 날짜(주 작업의 보이는 날) — 진단·환경 목표가 씀. { k: { d, how: act 한 날 | fix 계획 | plan 예정 } } */
   function dmStageDates(c, today) {
@@ -3937,7 +3942,7 @@
       return '<button class="dyday' + (d === day ? ' today' : '') + (n === 0 ? ' free' : '') + '" data-dday="' + d + '"><span>' + esc(dyDayLabel(d)) + '</span><b>' + dParse(d).getDate() + '</b>' +
         '<i>' + new Array(Math.min(n, 4) + 1).join('&bull;') + '</i></button>';
     }).join('') + '</div><div class="help">' + esc(day === today ? Wt('D3_WEEK_WHY') : fmt(Wt('D8_DAY_OF'), dShow(day) + ' ' + dyDayLabel(day))) + '</div>';
-    var td = items.filter(function (x) { return x.d === day; });
+    var td = items.filter(function (x) { return x.d === day; });   /* 다른 날을 고르면 그날의 줄(같은 dmRowsIn) */
     dmGrowFacs(dl.farm).forEach(function (f) {
       if (f.rest) return;
       var c = dyCycOf(f.id);
@@ -3945,8 +3950,7 @@
         '<span class="sub grow"> ' + esc(c ? dyNowText(c) : Wt('D7_ST_empty')) + '</span><span class="chev">&rsaquo;</span></div>';
       if (!c) { h += '<div class="dyrow tap" data-dfac="' + f.id + '"><div class="grow"><div>' + esc(Wt('D8_EMPTY_GO')) + '</div></div><span class="chev">&rsaquo;</span></div>'; }
       var rows = !c ? [] : day === today ? dmToday(c, today) : td.filter(function (x) { return x.c === c; });
-      var sdc = c ? dmSched(c, today) : null;
-      h += rows.map(function (x) { return dyRow(x, sdc); }).join('');   /* 01-02 사용자 — 영농일지와 같은 줄: 동그라미 = 체크, 이름 = 그 자리에서 펼침 */
+      h += rows.map(function (x) { return dyRow(x); }).join('');   /* 01-02 사용자 — 영농일지와 같은 줄: 동그라미 = 체크, 이름 = 그 자리에서 펼침 */
       var ub = un.filter(function (u) { return u.fac === f.id; });
       if (ub.length) h += '<div class="dyrow tap d6note" data-dbind="1"><div class="grow"><div>' +
         esc(fmt(Wt('D7_BIND_NEED'), ub.map(function (u) { return Wt(D6_EQ_NAME[u.eq]); }).join(', '))) + '</div><div class="sub">' + esc(Wt('D8_ROOT_farm')) + '</div></div><span class="chev">&rsaquo;</span></div>';
@@ -4016,33 +4020,26 @@
     }).join('') : '<div class="help" style="padding-top:8px">' + esc(Wt('D3_NO_REC')) + '</div>');
   }
   /* 단계별 — 단계마다(예정/진행 중/완료, 진행 중은 펼침) 그 단계의 모든 일과 날 */
-  function dyStageRowsOf(c, k, sd, today) {
-    return c.tasks.filter(function (t) { return t.st === k; }).map(function (t) {
-      var s = sd[t.id], d = s.d;
-      if (t.rep && today >= s.d && today <= s.to) d = today;
-      return { c: c, t: t, d: d };
-    }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t.main ? -1 : 0); });
-  }
+  function dyStageRowsOf(rows, k) { return rows.filter(function (r) { return r.t.st === k; }).sort(dmByO); }   /* 단계별 = 고정 순서(오늘과 같음) */
   function dyStageBody(c) {
-    var today = dToday(), st = dmStageStatus(c, today), sd = dmSched(c, today), h = '';
+    var today = dToday(), st = dmStageStatus(c, today), sd = dmSched(c, today), rows = dmRows(c, today), h = '';
     c.stages.forEach(function (s) {
       var x = st[s.k], key = c.id + '|' + s.k, open = dv.open[key] != null ? dv.open[key] : x.st === 'run', m = dmMain(c, s.k);
       var sub = m ? dyTaskName(m) + ' ' + dShow(sd[m.id].d) + (dmDoneDay(m) ? ' ✓' : '') : '';
       h += '<div class="dyhead tap" data-dsopen="' + key + '"><b>' + esc(dyStName(s.k)) + '</b><span class="sub grow"> ' + esc(sub) + '</span>' +
         '<span class="dytag' + (x.st === 'run' ? ' fix' : x.st === 'done' ? ' act' : '') + '">' + esc(Wt('D7_SS_' + x.st)) + '</span><span class="chev">' + (open ? '&#x25BE;' : '&rsaquo;') + '</span></div>';
-      if (open) h += dyStageRowsOf(c, s.k, sd, today).map(function (r) { return dyRow(r, sd); }).join('');
+      if (open) h += dyStageRowsOf(rows, s.k).map(function (r) { return dyRow(r); }).join('');
     });
     return h;
   }
   /* 일정표 — 날짜순(매일 하는 일은 시작 날에 한 줄), 달마다 묶음 */
   function dyListBody(c) {
-    var today = dToday(), sd = dmSched(c, today), rows = c.tasks.map(function (t) { var s = sd[t.id]; return { c: c, t: t, d: t.rep && today >= s.d && today <= s.to ? today : s.d }; });
-    rows.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    var today = dToday(), rows = dmRows(c, today).sort(dmByDay);   /* 일정표 = 날 → 고정 순서 */
     var h = '', mo = '';
     rows.forEach(function (r) {
       var m = r.d.slice(0, 7);
       if (m !== mo) { mo = m; h += '<div class="dygroup">' + esc(fmt(Wt('D8_MONTH'), r.d.slice(0, 4), Wt('D8_MON').split('\n')[+r.d.slice(5, 7) - 1])) + '</div>'; }
-      h += dyRow(r, sd, true);
+      h += dyRow(r, true);
     });
     return h;
   }
@@ -4058,12 +4055,12 @@
       h += '<button class="' + (ds === sel ? 'on ' : '') + (ds === today ? 'today ' : '') + (late ? 'late' : '') + '" data-dcald="' + ds + '">' + d + '<i>' + new Array(Math.min(n, 3) + 1).join('&bull;') + '</i></button>';
     }
     h += '</div><div class="dygroup">' + esc(dShow(sel) + ' ' + dyDayLabel(sel)) + '</div>';
-    var sd = dmSched(c, today), rows = items.filter(function (x) { return x.d === sel; });
-    return h + (rows.length ? rows.map(function (r) { return dyRow(r, sd); }).join('') : '<div class="help" style="padding-top:8px">' + esc(Wt('D3_FREE_DAY')) + '</div>');
+    var rows = items.filter(function (x) { return x.d === sel; });
+    return h + (rows.length ? rows.map(function (r) { return dyRow(r); }).join('') : '<div class="help" style="padding-top:8px">' + esc(Wt('D3_FREE_DAY')) + '</div>');
   }
   /* 할 일 한 줄 — 동그라미(data-dck) = 바로 했음/풀기, 이름(data-dtask) = 펼침. 했음 = 체크, 미완 = 취소선, 지나간 일 = 흐림, 늦은 일 = "n일 늦음" */
-  function dyRow(x, sd, withStage) {
-    var t = x.t, today = dToday(), st = t.rep ? dmSt(t, x.d) : dmSt(t), s = sd[t.id], key = dyKey(x), sub = [];
+  function dyRow(x, withStage) {   /* x = 일정의 줄(dmRows) — 날·상태·늦음은 줄에 있는 것만 씀 */
+    var t = x.t, today = dToday(), st = x.st, s = x.s, key = dyKey(x), sub = [];
     if (withStage) sub.push(dyStName(t.st));
     if (t.rep) sub.push(fmt(Wt('D8_EVERY'), dShow(s.d), dShow(s.to)) + (x.d === today ? ' · ' + Wt('DY_R_TODAY') : ''));
     else if (st === 'done') sub.push(fmt(Wt('D7_DONE_ON'), dShow(t.done.d)) + (t.done.est ? ' ' + Wt('D8_EST') : ''));
@@ -4073,7 +4070,7 @@
     if (t.who !== 'me') sub.push(Wt('DY_WHO_' + t.who));
     if (t.opt) sub.push(Wt('D3_OPT'));
     if (t.custom) sub.push(Wt('D8_MINE'));
-    var late = !t.rep && st === 'todo' && s.d < today ? dDiff(today, s.d) : 0, open = dv.exp === key;
+    var late = x.late, open = dv.exp === key;
     return '<div class="dyrow ' + st + '" data-row="' + key + '">' +
       '<span class="ck tap" data-dck="' + key + '">' + (st === 'done' ? '&#x2713;' : '') + '</span>' +
       '<div class="grow tap" data-dtask="' + key + '"><div>' + (t.must ? '<span class="must">' + esc(Wt('D3_MUST')) + '</span> ' : '') + esc(dyTaskName(t)) + '</div>' +
